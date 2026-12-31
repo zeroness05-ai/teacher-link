@@ -279,6 +279,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .app-memo{font-size:12.5px; color:var(--sl-700); background:var(--sl-100); border-radius:10px; padding:8px 10px; line-height:1.5;}
 .app-memo.coach-note{color:#92400E; background:#FFF8EB; border:1px solid var(--am-line); display:flex; align-items:center; gap:5px;}
 .app-memo.coach-note .ic{width:13px; height:13px; flex:0 0 auto;}
+/* 선수 프로필 (포지션·구력·부상·목표) */
+.ap-box{display:flex; flex-direction:column; gap:5px; background:#F0F7FF; border:1px solid #D6E6FA; border-radius:11px; padding:8px 9px;}
+.ap-box.compact{padding:7px 8px; gap:4px;}
+.ap-kicker{font-size:10.5px; font-weight:800; color:#2563EB; letter-spacing:.01em;}
+.ap-chips{display:flex; flex-wrap:wrap; gap:4px;}
+.ap-chip{display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700; color:#1E3A8A; background:#fff; border:1px solid #D6E6FA; border-radius:8px; padding:2px 7px; line-height:1.4;}
+.ap-chip.ap-pos{background:var(--navy); color:#fff; border-color:var(--navy);}
+.ap-chip.ap-inj{background:#FFF8EB; color:#B45309; border-color:var(--am-line);}
+.ap-chip .ic{width:11px; height:11px; flex:0 0 auto;}
+.ap-goal{font-size:11.5px; font-weight:600; color:var(--sl-700); line-height:1.45; word-break:break-word;}
+.ap-goal b{color:var(--navy); font-weight:800;}
+.pf-box{border:1.5px solid var(--sl-200); border-radius:14px; background:#F8FAFC; overflow:hidden;}
+.pf-box[open]{background:#fff; border-color:#BFDBFE;}
+.pf-sum{list-style:none; cursor:pointer; display:flex; align-items:center; gap:6px; padding:11px 12px; font-size:12.5px; font-weight:800; color:var(--navy);}
+.pf-sum::-webkit-details-marker{display:none;}
+.pf-sum > span:first-child{flex:1; min-width:0;}
+.pf-sum small{display:block; font-size:10.5px; font-weight:600; color:var(--sl-500); margin-top:2px;}
+.pf-sum .ic{width:16px; height:16px; color:var(--sl-400); flex:0 0 auto; transition:transform .15s ease;}
+.pf-box[open] .pf-sum .ic{transform:rotate(90deg);}
+.pf-count{display:none; flex:0 0 auto; align-items:center; font-size:10.5px; font-weight:800; color:#fff; background:var(--em); border-radius:999px; padding:2px 7px; white-space:nowrap;}
+.pf-body{display:flex; flex-direction:column; gap:10px; padding:0 12px 12px;}
+.pf-body .field > span em{color:var(--em-d);}
 .consent-done{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--em-dd); font-weight:600;}
 .consent-done .ic{width:13px; height:13px;}
 .app-actions{display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:6px;}
@@ -740,11 +762,55 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function showRenew(ms) { return ms.total >= 3 && (ms.total - ms.completed) <= 2; }
   // 선생님 보류·거절 한 줄 메모 — DB 스키마 변경 없이 enrollments.memo 끝에 표시를 붙여 저장하고, 읽을 때 분리
   var COACH_NOTE_SEP = ' ┇선생님메모┇ ';
+  // 선수 프로필(포지션·구력·부상·목표) — 별도 구분자 뒤에 compact JSON으로 append (스키마 변경 없음, 빈 값은 저장 안 함)
+  var ATHLETE_SEP = ' ┇선수프로필┇ ';
+  function cleanProfile(p) {
+    p = p || {};
+    var out = {};
+    var pos = String(p.pos == null ? '' : p.pos).replace(/[┇]/g, '').trim().slice(0, 12);
+    var exp = String(p.exp == null ? '' : p.exp).replace(/[┇]/g, '').trim().slice(0, 12);
+    var inj = String(p.inj == null ? '' : p.inj).trim().slice(0, 60);
+    var goal = String(p.goal == null ? '' : p.goal).trim().slice(0, 80);
+    if (pos) out.pos = pos;
+    if (exp) out.exp = exp;
+    if (inj) out.inj = inj;
+    if (goal) out.goal = goal;
+    return out;
+  }
+  function hasProfile(p) { p = p || {}; return !!(p.pos || p.exp || p.inj || p.goal); }
   function splitMemo(raw) {
     raw = String(raw == null ? '' : raw);
+    var athleteProfile = {};
+    var ai = raw.indexOf(ATHLETE_SEP);
+    if (ai >= 0) {
+      var pj = raw.slice(ai + ATHLETE_SEP.length);
+      raw = raw.slice(0, ai);
+      try { var po = JSON.parse(pj); if (po && typeof po === 'object') athleteProfile = cleanProfile(po); } catch (e) { athleteProfile = {}; }
+    }
     var i = raw.indexOf(COACH_NOTE_SEP);
-    if (i < 0) return { memo: raw, coachNote: '' };
-    return { memo: raw.slice(0, i), coachNote: raw.slice(i + COACH_NOTE_SEP.length) };
+    if (i < 0) return { memo: raw, coachNote: '', athleteProfile: athleteProfile };
+    return { memo: raw.slice(0, i), coachNote: raw.slice(i + COACH_NOTE_SEP.length), athleteProfile: athleteProfile };
+  }
+  // 본문 메모 + 선생님 한 줄 메모 + 선수 프로필을 구분자 순서대로 다시 합쳐 저장
+  function composeMemo(memo, coachNote, athleteProfile) {
+    var s = String(memo || '');
+    var cn = String(coachNote || '').trim();
+    if (cn) s += COACH_NOTE_SEP + cn;
+    var prof = cleanProfile(athleteProfile);
+    if (hasProfile(prof)) s += ATHLETE_SEP + JSON.stringify(prof);
+    return s;
+  }
+  function athleteProfileHTML(p, opts) {
+    if (!hasProfile(p)) return '';
+    opts = opts || {};
+    var chips = '';
+    if (p.pos) chips += '<span class="ap-chip ap-pos">포지션 · ' + esc(p.pos) + '</span>';
+    if (p.exp) chips += '<span class="ap-chip">구력 · ' + esc(p.exp) + '</span>';
+    if (p.inj) chips += '<span class="ap-chip ap-inj">' + ic('info') + ' 부상/주의 · ' + esc(p.inj) + '</span>';
+    var goal = p.goal ? '<div class="ap-goal"><b>목표</b> · ' + esc(p.goal) + '</div>' : '';
+    return '<div class="ap-box' + (opts.compact ? ' compact' : '') + '">' +
+      (opts.kicker ? '<div class="ap-kicker">' + esc(opts.kicker) + '</div>' : '') +
+      (chips ? '<div class="ap-chips">' + chips + '</div>' : '') + goal + '</div>';
   }
   function schedSort(a, b) { return (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time); }
   function schedCls(st) { return st === '확정' ? 'conf' : st === '변경 요청' ? 'req' : 'tune'; }
@@ -937,6 +1003,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div class="app-sub">학부모 ' + esc(a.parentName || '-') + ' · ' + fmtDot(a.createdAt) + ' 신청</div></div></div>' +
         '<span class="badge b-' + stCls + '">' + (st === '대기' ? '<span class="dot"></span>' : '') + esc(st) + '</span></div>' +
       '<div class="app-meta"><span class="tag tag-type">' + typeTag + '</span><span class="tag">' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + '</span><span class="tag">' + pkgTag + '</span></div>' +
+      athleteProfileHTML(a.athleteProfile, { kicker: '선수 프로필' }) +
       (a.memo ? '<p class="app-memo">“' + esc(a.memo) + '”</p>' : '') +
       (a.coachNote ? '<p class="app-memo coach-note">' + ic('note') + ' 선생님 한 줄 메모: “' + esc(a.coachNote) + '”</p>' : '') +
       '<div class="consent-done">' + ic('shield') + ' 개인정보 수집 동의 · 법정대리인 동의 완료</div>' +
@@ -956,6 +1023,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       '<div class="msm-top"><div class="applicant"><div class="avatar av-xs av-' + sportKey(c.sport) + '">' + esc(ms.athleteName.slice(0, 1)) + '</div>' +
         '<div class="app-name" style="font-size:13.5px">' + esc(ms.athleteName) + ' <span class="muted" style="font-weight:600">· ' + esc(ms.grade) + '</span></div></div>' +
         (renew ? '<span class="badge b-renew">' + ic('bell') + ' 재등록 안내</span>' : '') + '</div>' +
+      athleteProfileHTML(ms.athleteProfile, { compact: true }) +
       '<div class="prog-row"><span>총 ' + ms.total + '회 중 <b>' + ms.completed + '회 완료</b> · 잔여 ' + rem + '회</span><span class="pct">' + pctOf(ms) + '%</span></div>' +
       '<div class="progress"><i style="width:' + pctOf(ms) + '%"></i></div>' +
     '</div>';
@@ -1019,6 +1087,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div><div class="app-name">' + esc(ms.athleteName) + ' <span class="muted">· ' + esc(ms.grade) + '</span></div>' +
         '<div class="app-sub">학부모 ' + esc(ms.parent || '-') + ' · ' + (ms.type === '체험' ? '체험 레슨' : '정규 ' + ms.total + '회권') + '</div></div></div>' +
         (renew ? '<span class="badge b-renew">' + ic('bell') + ' 재등록 안내</span>' : '') + '</div>' +
+      athleteProfileHTML(ms.athleteProfile, { kicker: '선수 프로필', compact: true }) +
       '<div class="count-line">총 ' + ms.total + '회 중 <b class="em">' + ms.completed + '회 완료</b> · 잔여 <b>' + rem + '회</b></div>' +
       '<div class="progress"><i style="width:' + pct + '%"></i></div>' +
       (renew ? '<div class="renew-note">' + (rem > 0 ? '잔여 ' + rem + '회 남았어요. 학부모님께 재등록을 안내해 주세요.' : '모든 회차를 완료했어요. 재등록을 안내해 주세요.') + '</div>' : '') +
@@ -1124,12 +1193,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       return '<div class="card notice blue pending-card" data-app="' + esc(a.id || '') + '" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 선생님이 보류 중이에요</div>' +
         who +
         '<div>신청 내용: ' + esc(a.type) + ' 레슨 · ' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + ' · ' + fmtDot(a.createdAt) + ' 접수</div>' +
+        athleteProfileHTML(a.athleteProfile, { kicker: '선수 프로필' }) +
         (a.coachNote ? '<div class="app-memo coach-note">' + ic('note') + ' 선생님 한 줄 메모: “' + esc(a.coachNote) + '”</div>' : '') +
         '<div class="small">일정을 조율하고 있어요. 선생님이 확인하면 상태가 바뀝니다.</div></div>';
     }
     return '<div class="card notice amber pending-card" data-app="' + esc(a.id || '') + '" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 선생님이 신청을 확인하고 있어요</div>' +
       who +
       '<div>신청 내용: ' + esc(a.type) + ' 레슨 · ' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + ' · ' + fmtDot(a.createdAt) + ' 접수</div>' +
+      athleteProfileHTML(a.athleteProfile, { kicker: '선수 프로필' }) +
       '<div class="small">수락되면 내 레슨 현황과 다음 일정이 자동으로 만들어져요.</div></div>';
   }
 
@@ -1160,7 +1231,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       pendingApps.map(pendingCardHTML).join('') +
       rejectedApps.map(function (rejectedApp) {
         return '<div class="card notice red">' + ic('x') + '<div><b>' + esc(rejectedApp.athleteName || '기본') + '</b> · 아쉽지만 ' + esc((rejectedApp.days || []).join('·')) + ' ' + esc(rejectedApp.time) + ' ' + esc(rejectedApp.type) + ' 신청은 거절되었어요. 다른 시간이나 다른 선생님을 찾아보세요.' +
-          (rejectedApp.coachNote ? '<div class="app-memo coach-note" style="margin-top:6px">' + ic('note') + ' 선생님 한 줄 메모: “' + esc(rejectedApp.coachNote) + '”</div>' : '') + '</div></div>';
+          (rejectedApp.coachNote ? '<div class="app-memo coach-note" style="margin-top:6px">' + ic('note') + ' 선생님 한 줄 메모: “' + esc(rejectedApp.coachNote) + '”</div>' : '') +
+          (hasProfile(rejectedApp.athleteProfile) ? '<div style="margin-top:6px">' + athleteProfileHTML(rejectedApp.athleteProfile, { kicker: '선수 프로필' }) + '</div>' : '') + '</div></div>';
       }).join('') +
       msList.map(function (ms) { return playerLessonHTML(ms, c); }).join('') +
       (!childCount ? '<div class="cta-card"><p>아직 이 선생님께 신청한 레슨이 없어요. 체험 레슨부터 가볍게 시작해 보세요.</p>' +
@@ -1180,6 +1252,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     return '<section class="card lesson-card" data-ms="' + esc(ms.id) + '" data-child="' + esc(ms.athleteName || '') + '">' +
       '<div class="lc-head"><div><div class="lc-kicker">내 레슨 현황</div><div class="lc-child"><b>' + esc(ms.athleteName || '기본') + '</b> <span class="muted">· ' + esc(ms.grade || '') + '</span></div><div class="lc-coach">' + esc(c.name) + ' 선생님 · ' + (ms.type === '체험' ? '체험 레슨' : '정규 ' + ms.total + '회권') + '</div></div>' +
         (renew ? '<span class="badge b-renew">' + ic('bell') + ' 재등록 안내</span>' : '') + '</div>' +
+      athleteProfileHTML(ms.athleteProfile, { kicker: '저장된 선수 프로필', compact: true }) +
       '<div class="lc-count">총 ' + ms.total + '회 중 <b class="em">' + ms.completed + '회 완료</b> · 잔여 <b>' + rem + '회</b></div>' +
       '<div class="lc-bar"><div class="progress lg"><i style="width:' + pct + '%"></i></div><span class="pct">' + pct + '%</span></div>' +
       (renew ? '<div class="renew-note">' + (rem > 0 ? '잔여 ' + rem + '회 남았어요! 재등록을 안내하고 있어요.' : '모든 회차를 완료했어요. 재등록을 문의해 보세요.') +
@@ -1255,6 +1328,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var m = curMember();
     var c = m.coachId ? coachById(m.coachId) : null;
     var apps = state.applications.filter(function (a) { return a.memberId === m.id; }).sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+    // 아이별 저장된 선수 프로필 (회원 카드 → 신청 내역 순으로 최신 것 하나)
+    var profByChild = {}; var profOrder = [];
+    function addProf(nm, pf) {
+      if (!hasProfile(pf)) return;
+      var k = normalizeName(nm || m.name);
+      if (!profByChild[k]) { profByChild[k] = { name: String(nm || m.name || '기본').trim() || '기본', p: pf }; profOrder.push(k); }
+    }
+    apps.forEach(function (a) { if (!profByChild[normalizeName(a.athleteName || m.name)]) addProf(a.athleteName, a.athleteProfile); });
+    state.memberships.filter(function (x) { return x.memberId === m.id; }).forEach(function (ms) { addProf(ms.athleteName, ms.athleteProfile); });
     return '<div class="page-title"><h2>내 정보</h2><p>선수·학부모 계정과 개인정보 동의 내역을 확인할 수 있어요.</p></div>' +
       '<div class="card acct-card">' +
         '<div class="applicant"><div class="avatar av-lg av-player">' + esc(m.name.slice(0, 1)) + '</div>' +
@@ -1263,6 +1345,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div class="kv"><span>연결된 선생님</span><b>' + (c ? esc(c.name) + ' 선생님 · ' + esc(c.sport) : '아직 없음') + '</b></div>' +
         '<div class="kv"><span>신청 내역</span><b>' + apps.length + '건</b></div>' +
       '</div>' +
+      '<div class="sec-head"><h3>선수 프로필</h3><span class="sec-sub">신청서에 저장된 내용</span></div>' +
+      (profOrder.length ? '<div class="list">' + profOrder.map(function (k) {
+        var it = profByChild[k];
+        return '<div class="card acct-card" data-prof="' + esc(it.name) + '">' +
+          (profOrder.length > 1 ? '<div class="app-name" style="font-size:13.5px">' + esc(it.name) + '</div>' : '') +
+          athleteProfileHTML(it.p) + '</div>';
+      }).join('') + '</div>'
+        : '<div class="card" style="padding:12px"><span class="muted small" style="font-size:12px">아직 저장된 선수 프로필이 없어요. 레슨을 신청할 때 포지션·구력·부상·목표를 적으면 여기에 표시돼요.</span></div>') +
       '<div class="sec-head"><h3>개인정보 동의 내역</h3><span class="sec-sub">신청 시 체크한 동의</span></div>' +
       '<div class="card consent-card">' +
         (apps.length ? apps.map(function (a) {
@@ -1354,6 +1444,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var gradeSelHtml = newChild
       ? '<option value="">학년 선택</option>' + gradeOpts.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('')
       : gradeOpts.map(function (g) { return '<option ' + (g === prefillGrade ? 'selected' : '') + '>' + esc(g) + '</option>'; }).join('');
+    // 재등록·재신청이면 같은 아이가 이전에 적은 선수 프로필을 미리 채워 둠
+    var preProf = {};
+    if (m && prefillName) {
+      state.applications.filter(function (x) { return x.memberId === m.id && normalizeName(x.athleteName) === normalizeName(prefillName); })
+        .sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); })
+        .some(function (x) { if (hasProfile(x.athleteProfile)) { preProf = x.athleteProfile; return true; } return false; });
+      if (!hasProfile(preProf)) {
+        var pm = state.memberships.filter(function (x) { return x.memberId === m.id && normalizeName(x.athleteName) === normalizeName(prefillName) && hasProfile(x.athleteProfile); })[0];
+        if (pm) preProf = pm.athleteProfile;
+      }
+    }
     var html = '<div class="sheet-handle"></div>' +
       '<div class="modal-head"><div><h3 class="sheet-title">체험·레슨 신청</h3><p class="sheet-sub">' + esc(c.name) + ' 선생님 · ' + esc(c.sport) + ' · ' + esc(c.region) + '</p></div>' +
       '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
@@ -1375,6 +1476,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<label class="field"><span>선수 이름 <em>필수</em></span><input id="aName" class="input" value="' + esc(prefillName) + '" maxlength="20" placeholder="' + (newChild ? '예: 둘째 아이 이름' : '선수 이름') + '"></label>' +
         (newChild ? '<div class="apply-help" id="newChildHint">자녀마다 이름을 다르게 입력해 주세요. 이름이 다르면 카드·출석 횟수·피드백·일정이 아이별로 따로 관리돼요.</div>' : '') +
         '<label class="field"><span>메모</span><textarea id="aMemo" class="input textarea" rows="2" maxlength="140" placeholder="예: 축구를 처음 배워요. 기초부터 부탁드립니다!"></textarea></label>' +
+        '<details class="pf-box" id="pfBox"' + (hasProfile(preProf) ? ' open' : '') + '>' +
+          '<summary class="pf-sum"><span>선수 프로필 <small>선택 · 선생님께 함께 전달돼요</small></span><span class="pf-count" id="pfCount"></span>' + ic('chevR') + '</summary>' +
+          '<div class="pf-body">' +
+            '<div class="field-2">' +
+              '<label class="field"><span>포지션 <em>선택</em></span><input id="aPos" class="input input-sm" maxlength="12" list="pfPosList" value="' + esc(preProf.pos || '') + '" placeholder="예: 공격수"></label>' +
+              '<label class="field"><span>구력(경력) <em>선택</em></span><input id="aExp" class="input input-sm" maxlength="12" list="pfExpList" value="' + esc(preProf.exp || '') + '" placeholder="예: 1년"></label>' +
+            '</div>' +
+            '<label class="field"><span>부상/특이사항 <em>선택 · 60자</em></span><input id="aInj" class="input input-sm" maxlength="60" value="' + esc(preProf.inj || '') + '" placeholder="예: 없음 / 오른쪽 발목 주의"></label>' +
+            '<label class="field"><span>목표 한 줄 <em>선택 · 80자</em></span><input id="aGoal" class="input input-sm" maxlength="80" value="' + esc(preProf.goal || '') + '" placeholder="예: 기본기 탄탄하게, 축구부 테스트 합격"></label>' +
+            '<datalist id="pfPosList"><option value="공격수"></option><option value="미드필더"></option><option value="수비수"></option><option value="골키퍼"></option><option value="미정"></option></datalist>' +
+            '<datalist id="pfExpList"><option value="처음"></option><option value="6개월 미만"></option><option value="1년"></option><option value="2년"></option><option value="3년 이상"></option></datalist>' +
+            '<div class="apply-help" id="pfHint">비워 두어도 괜찮아요. 적은 내용은 신청 카드에 선수 프로필로 함께 보여요.</div>' +
+          '</div>' +
+        '</details>' +
         '<div class="consent-box">' +
           '<label class="ck"><input type="checkbox" id="cConsent"><span class="ck-t"><b>[필수] 개인정보 수집·이용 동의</b><em>수집·이용 항목: 선수 이름·학년, 보호자 이름·연락처 / 목적: 레슨 신청·일정 조율·출석 관리 / 보유 기간: 레슨 종료 후 1년</em></span></label>' +
           '<label class="ck"><input type="checkbox" id="cGuardian"><span class="ck-t"><b>[필수] 만 14세 미만 법정대리인 동의</b><em>만 14세 미만 선수는 부모·보호자(법정대리인)의 동의가 필요합니다. 내용을 확인했고 동의합니다.</em></span></label>' +
@@ -1406,6 +1521,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         validate();
       });
     });
+    function collectProfile() {
+      return cleanProfile({ pos: q('#aPos').value, exp: q('#aExp').value, inj: q('#aInj').value, goal: q('#aGoal').value });
+    }
+    function refreshPfCount() {
+      var n = 0;
+      ['#aPos', '#aExp', '#aInj', '#aGoal'].forEach(function (s) { if (q(s).value.trim()) n++; });
+      var b = q('#pfCount');
+      if (b) { b.textContent = n ? n + '개 입력' : ''; b.style.display = n ? 'inline-flex' : 'none'; }
+    }
+    ['#aPos', '#aExp', '#aInj', '#aGoal'].forEach(function (s) { q(s).addEventListener('input', refreshPfCount); });
+    refreshPfCount();
     function validate() {
       var name = q('#aName').value.trim();
       var grade = q('#aGrade').value;
@@ -1438,7 +1564,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         db.from('enrollments').insert({
           coach_id: c.id, student_id: cloud.profile.id, status: 'pending', total_sessions: 0, completed_sessions: 0,
           athlete_name: q('#aName').value.trim(), grade: q('#aGrade').value, parent_name: (m && m.parent) || cloud.profile.parent_name || '',
-          lesson_type: sel.type, days: daysSel, preferred_time: q('#aTime').value, memo: q('#aMemo').value.trim(),
+          lesson_type: sel.type, days: daysSel, preferred_time: q('#aTime').value, memo: composeMemo(q('#aMemo').value.trim(), '', collectProfile()),
           consent_privacy: true, consent_guardian: true
         }).then(function (r) {
           if (r.error) { cbtn.disabled = false; cbtn.textContent = '신청서 제출하기'; showToast('신청 전송 실패: ' + (r.error.message || r.error)); return; }
@@ -1453,7 +1579,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         id: uid('a'), coachId: c.id, memberId: m.id,
         athleteName: q('#aName').value.trim(), grade: q('#aGrade').value, parentName: m.parent || '',
         type: sel.type, days: DAY_ORDER.filter(function (d) { return sel.days.indexOf(d) >= 0; }),
-        time: q('#aTime').value, memo: q('#aMemo').value.trim(),
+        time: q('#aTime').value, memo: q('#aMemo').value.trim(), athleteProfile: collectProfile(),
         status: '대기', createdAt: todayISO(), consentPrivacy: true, consentGuardian: true, consentAt: new Date().toISOString()
       };
       state.applications.unshift(app);
@@ -1801,10 +1927,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
     // 신청(applications) = 모든 신청·수락 행
     enrollments.forEach(function (e) {
+      var sm = splitMemo(e.memo);
       st.applications.push({ id: e.id, coachId: e.coach_id, memberId: e.student_id,
         athleteName: String(e.athlete_name || '').trim() || '기본', grade: e.grade || '', parentName: e.parent_name || '',
         type: e.lesson_type || '체험', days: Array.isArray(e.days) ? e.days : [], time: e.preferred_time || '',
-        memo: splitMemo(e.memo).memo, coachNote: splitMemo(e.memo).coachNote, status: ST_TO_KO[e.status] || '대기', createdAt: cloudDay(e.created_at),
+        memo: sm.memo, coachNote: sm.coachNote, athleteProfile: sm.athleteProfile, status: ST_TO_KO[e.status] || '대기', createdAt: cloudDay(e.created_at),
         consentPrivacy: !!e.consent_privacy, consentGuardian: !!e.consent_guardian });
     });
 
@@ -1827,6 +1954,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       rows.forEach(function (e) { total += Number(e.total_sessions) || 0; completed += Number(e.completed_sessions) || 0; });
       var active = rows.filter(function (e) { return (Number(e.total_sessions) || 0) > (Number(e.completed_sessions) || 0); }).pop() || last;
       var ids = rows.map(function (e) { return e.id; });
+      var athleteProfile = {};
+      rows.forEach(function (e) { var sp = splitMemo(e.memo).athleteProfile; if (hasProfile(sp)) athleteProfile = sp; });
       var attendance = [], notes = [], feedback = [];
       logs.forEach(function (l) {
         if (ids.indexOf(l.enrollment_id) < 0) return;
@@ -1842,7 +1971,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       feedback.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
       st.memberships.push({ id: rows[0].id, enrollmentIds: ids, activeId: active.id, coachId: g.coachId, memberId: g.studentId,
         athleteName: String(lastNamed.athlete_name || g.athleteName || '').trim() || '기본', grade: lastGraded.grade || '', parent: lastParent.parent_name || '', type: last.lesson_type || '정규',
-        total: total, completed: completed, applicationId: rows[0].id,
+        total: total, completed: completed, applicationId: rows[0].id, athleteProfile: athleteProfile,
         attendance: attendance, notes: notes, feedback: feedback.map(function (f) { return { date: f.date, text: f.text }; }) });
     });
 
@@ -2075,10 +2204,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         ms = {
           id: uid('ms'), coachId: a.coachId, memberId: a.memberId, athleteName: a.athleteName, grade: a.grade, parent: a.parentName || '',
           type: a.type, total: a.type === '체험' ? 1 : (coach.packageCount || 10), completed: 0, applicationId: a.id,
-          attendance: [], notes: [], feedback: []
+          athleteProfile: cleanProfile(a.athleteProfile), attendance: [], notes: [], feedback: []
         };
         state.memberships.push(ms);
       } else if (a.type === '정규') {
+        if (hasProfile(a.athleteProfile)) ms.athleteProfile = cleanProfile(a.athleteProfile);
         ms.total += (coach.packageCount || 10);
         note = ' 기존 패키지에 ' + (coach.packageCount || 10) + '회를 추가했어요.';
       } else {
@@ -2107,7 +2237,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var coach = coachById(a.coachId) || { packageCount: 10, place: '', region: '' };
     var upd = { status: st };
     // 보류·거절 한 줄 메모는 스키마 변경 없이 memo 끝에 표시와 함께 저장 (수락 시에는 표시를 지워 정리)
-    upd.memo = (st === 'paused' || st === 'rejected') && note ? ((a.memo || '') + COACH_NOTE_SEP + note) : (a.memo || '');
+    // 선수 프로필 구분자(┇선수프로필┇)는 그대로 보존해 memo를 다시 합침
+    upd.memo = composeMemo(a.memo || '', ((st === 'paused' || st === 'rejected') && note) ? note : '', a.athleteProfile);
     var note = '';
     if (st === 'accepted') {
       // '이미 회원' 여부는 같은 부모 계정이 아니라 '이 아이(이름)' 기준으로 판단 — 형제가 회원이어도 다른 자녀의 체험은 1회가 붙어요.
