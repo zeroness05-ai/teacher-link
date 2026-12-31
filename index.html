@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Teacher Link">
-<meta name="description" content="Teacher Link — 선생님과 선수·학부모를 잇는 레슨 연결 관리 (무료 버전 데모, 오프라인 단일 HTML)">
+<meta name="description" content="Teacher Link — 선생님과 선수·학부모를 잇는 레슨 연결 관리 (Supabase 무료 DB 실시간 동기화 · 검증 기간 무료)">
 <title>Teacher Link · 선생님과 선수를 잇는 레슨 관리</title>
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Teacher%20Link%22%2C%22short_name%22%3A%22TeacherLink%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F3F6FA%22%2C%22theme_color%22%3A%22%230B1F3A%22%2C%22lang%22%3A%22ko%22%7D">
 <style>
-/* ===== Teacher Link · 무료 웹앱 시안 (모바일 우선) ===== */
+/* ===== Teacher Link · 레슨 연결 웹앱 (모바일 우선) ===== */
 :root{
   --navy:#0B1F3A; --navy-2:#13325B; --navy-3:#1C4478;
   --em:#10B981; --em-d:#059669; --em-dd:#047857; --em-l:#D1FAE5; --em-bg:#ECFDF5;
@@ -277,6 +277,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .app-sub{font-size:11.5px; color:var(--sl-500); margin-top:1px;}
 .app-meta{display:flex; flex-wrap:wrap; gap:5px;}
 .app-memo{font-size:12.5px; color:var(--sl-700); background:var(--sl-100); border-radius:10px; padding:8px 10px; line-height:1.5;}
+.app-memo.coach-note{color:#92400E; background:#FFF8EB; border:1px solid var(--am-line); display:flex; align-items:center; gap:5px;}
+.app-memo.coach-note .ic{width:13px; height:13px; flex:0 0 auto;}
 .consent-done{display:flex; align-items:center; gap:5px; font-size:11px; color:var(--em-dd); font-weight:600;}
 .consent-done .ic{width:13px; height:13px;}
 .app-actions{display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:6px;}
@@ -523,9 +525,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg> 선생님 / 선수·학부모 역할 분리</li>
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> ?coach=id 초대 링크로 바로 연결</li>
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> 총 10회 중 4회 완료 · 잔여 6회 양쪽 확인</li>
-      <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg> 오프라인 단일 HTML · localStorage 데모</li>
+      <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg> Supabase 무료 DB 실시간 동기화</li>
     </ul>
-    <div class="side-note">무료 배포 v1.0 · 모바일 390×844 기준 시안</div>
+    <div class="side-note">검증 기간 무료 · 실시간 서버 동기화</div>
   </aside>
   <div class="phone" id="phone">
     <div id="app" class="landing-wrap"></div>
@@ -535,8 +537,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <script>
 /* ===== Teacher Link · Supabase 무료 DB 연동 버전 (vanilla JS) =====
-   · 아래 SUPABASE_URL / SUPABASE_ANON_KEY 두 칸만 채우면 실서버 모드로 전환!
-   · 두 칸이 비어 있으면 기존 localStorage 데모 모드로 자동 폴백합니다.
+   · 현재는 Supabase 무료 DB 실서버 모드로 동작합니다 (아래 주소·공개 키 입력됨).
+   · 두 칸을 비우면 예전 기기 내 저장(폴백) 모드로 자동 전환됩니다.
    · ⚠️ service_role(비밀) 키는 절대 여기에 넣지 마세요. anon public 공개 키만! ===== */
 (function () {
   'use strict';
@@ -736,6 +738,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function remaining(ms) { return Math.max(0, ms.total - ms.completed); }
   function pctOf(ms) { return ms.total ? Math.min(100, Math.round(ms.completed / ms.total * 100)) : 0; }
   function showRenew(ms) { return ms.total >= 3 && (ms.total - ms.completed) <= 2; }
+  // 선생님 보류·거절 한 줄 메모 — DB 스키마 변경 없이 enrollments.memo 끝에 표시를 붙여 저장하고, 읽을 때 분리
+  var COACH_NOTE_SEP = ' ┇선생님메모┇ ';
+  function splitMemo(raw) {
+    raw = String(raw == null ? '' : raw);
+    var i = raw.indexOf(COACH_NOTE_SEP);
+    if (i < 0) return { memo: raw, coachNote: '' };
+    return { memo: raw.slice(0, i), coachNote: raw.slice(i + COACH_NOTE_SEP.length) };
+  }
   function schedSort(a, b) { return (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time); }
   function schedCls(st) { return st === '확정' ? 'conf' : st === '변경 요청' ? 'req' : 'tune'; }
   // 한 부모 계정 아래 여러 자녀를 구분하는 이름 키 (앞뒤·중복 공백 정리, 대소문자 무시, 빈 이름은 '기본'으로 안전 처리)
@@ -748,7 +758,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function childKeyOf(coachId, memberId, athleteName) {
     return coachId + '__' + memberId + '__' + normalizeName(athleteName);
   }
-  // 일정이 이 회원(아이) 카드에 속하는지 — 클라우드에서는 enrollmentId로 구분, 오프라인 데모에서는 memberId가 이미 아이 단위
+  // 일정이 이 회원(아이) 카드에 속하는지 — 클라우드에서는 enrollmentId로 구분, 로컬 폴백에서는 memberId가 이미 아이 단위
   function schedBelongsToMs(s, ms) {
     if (ms.enrollmentIds && ms.enrollmentIds.length) return !!s.enrollmentId && ms.enrollmentIds.indexOf(s.enrollmentId) >= 0;
     return true;
@@ -799,7 +809,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   /* ---------------- 7. 랜딩 ---------------- */
   function landingHTML() {
     return '<div class="landing">' +
-      '<header class="land-head"><div class="brand">' + logoSVG() + '<span>Teacher<em>Link</em></span></div><span class="ver-pill">' + (CLOUD ? '서버 연결됨' : '무료 배포 v1.0 · 데모') + '</span></header>' +
+      '<header class="land-head"><div class="brand">' + logoSVG() + '<span>Teacher<em>Link</em></span></div><span class="ver-pill">' + (CLOUD ? '서버 연결됨' : '검증 기간 무료 · 데모') + '</span></header>' +
       '<div class="land-hero">' +
         '<span class="hero-chip">' + ic('ball') + ' 선생님 · 선수 · 학부모 레슨 연결</span>' +
         '<h1>선생님과 선수를<br>가장 쉽게 잇는 방법</h1>' +
@@ -823,12 +833,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div class="feat"><span class="feat-ic">' + ic('chart') + '</span><div><b>레슨 횟수 양쪽 확인</b><span>총 10회 중 4회 완료 · 잔여 6회</span></div></div>' +
       '</div>' +
       '<div class="land-note">' +
-        '<p><b>무료 배포 안내</b> 지금은 모든 기능을 무료로 제공해요. 선생님이 늘면 상단 노출·그룹 관리·정산 엑셀·월 구독 같은 유료 기능이 추가될 수 있어요.</p>' +
+        '<p><b>검증 기간 무료 안내</b> 지금은 검증 기간이라 모든 기능을 무료로 제공해요. 선생님이 늘면 상단 노출·그룹 관리·정산 엑셀·월 구독 같은 유료 기능이 추가될 수 있어요.</p>' +
         (CLOUD
           ? '<p><b>서버 연결됨</b> Supabase 무료 DB에 저장되고, 선생님·선수(학부모)가 서로 다른 폰에서도 같은 내용을 실시간으로 확인해요. 이메일로 로그인해요.</p>'
           : '<p><b>데모 안내</b> 지금은 서버 연결 전이라 입력한 내용이 이 기기 브라우저(localStorage)에만 저장돼요. Supabase 주소·anon 키를 넣으면 서버 모드로 자동 전환됩니다.</p>') +
       '</div>' +
-      '<footer class="land-foot">© 2026 Teacher Link · ' + (CLOUD ? 'Supabase 연동' : '무료 버전 데모') + '</footer>' +
+      '<footer class="land-foot">© 2026 Teacher Link · ' + (CLOUD ? 'Supabase 연동' : '검증 기간 무료 · 로컬 모드') + '</footer>' +
     '</div>';
   }
 
@@ -928,6 +938,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<span class="badge b-' + stCls + '">' + (st === '대기' ? '<span class="dot"></span>' : '') + esc(st) + '</span></div>' +
       '<div class="app-meta"><span class="tag tag-type">' + typeTag + '</span><span class="tag">' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + '</span><span class="tag">' + pkgTag + '</span></div>' +
       (a.memo ? '<p class="app-memo">“' + esc(a.memo) + '”</p>' : '') +
+      (a.coachNote ? '<p class="app-memo coach-note">' + ic('note') + ' 선생님 한 줄 메모: “' + esc(a.coachNote) + '”</p>' : '') +
       '<div class="consent-done">' + ic('shield') + ' 개인정보 수집 동의 · 법정대리인 동의 완료</div>' +
       '<div class="app-actions">' +
         '<button class="btn btn-ok ' + (st === '수락' ? 'active' : '') + '" data-act="appStatus" data-id="' + a.id + '" data-status="수락">' + ic('check') + ' 수락</button>' +
@@ -1113,6 +1124,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       return '<div class="card notice blue pending-card" data-app="' + esc(a.id || '') + '" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 선생님이 보류 중이에요</div>' +
         who +
         '<div>신청 내용: ' + esc(a.type) + ' 레슨 · ' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + ' · ' + fmtDot(a.createdAt) + ' 접수</div>' +
+        (a.coachNote ? '<div class="app-memo coach-note">' + ic('note') + ' 선생님 한 줄 메모: “' + esc(a.coachNote) + '”</div>' : '') +
         '<div class="small">일정을 조율하고 있어요. 선생님이 확인하면 상태가 바뀝니다.</div></div>';
     }
     return '<div class="card notice amber pending-card" data-app="' + esc(a.id || '') + '" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 선생님이 신청을 확인하고 있어요</div>' +
@@ -1147,7 +1159,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       (childCount > 1 ? '<div class="sec-head"><h3>자녀별 레슨 현황</h3><span class="sec-sub">' + childCount + '명</span></div>' : '') +
       pendingApps.map(pendingCardHTML).join('') +
       rejectedApps.map(function (rejectedApp) {
-        return '<div class="card notice red">' + ic('x') + '<div><b>' + esc(rejectedApp.athleteName || '기본') + '</b> · 아쉽지만 ' + esc((rejectedApp.days || []).join('·')) + ' ' + esc(rejectedApp.time) + ' ' + esc(rejectedApp.type) + ' 신청은 거절되었어요. 다른 시간이나 다른 선생님을 찾아보세요.</div></div>';
+        return '<div class="card notice red">' + ic('x') + '<div><b>' + esc(rejectedApp.athleteName || '기본') + '</b> · 아쉽지만 ' + esc((rejectedApp.days || []).join('·')) + ' ' + esc(rejectedApp.time) + ' ' + esc(rejectedApp.type) + ' 신청은 거절되었어요. 다른 시간이나 다른 선생님을 찾아보세요.' +
+          (rejectedApp.coachNote ? '<div class="app-memo coach-note" style="margin-top:6px">' + ic('note') + ' 선생님 한 줄 메모: “' + esc(rejectedApp.coachNote) + '”</div>' : '') + '</div></div>';
       }).join('') +
       msList.map(function (ms) { return playerLessonHTML(ms, c); }).join('') +
       (!childCount ? '<div class="cta-card"><p>아직 이 선생님께 신청한 레슨이 없어요. 체험 레슨부터 가볍게 시작해 보세요.</p>' +
@@ -1494,6 +1507,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     });
   }
 
+  function openStatusMemoModal(appId, status) {
+    var a = appById(appId); if (!a) return;
+    var isHold = status === '보류';
+    openModal('<div class="sheet-handle"></div><div class="modal-head"><div><h3 class="sheet-title">신청 ' + esc(status) + ' 처리</h3><p class="sheet-sub">' + esc(a.athleteName || '기본') + ' 선수 · ' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + '</p></div>' +
+      '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
+      '<div class="form-body">' +
+        '<label class="field"><span>학부모에게 보여 줄 한 줄 메모 <em>선택</em></span><textarea id="stMemo" class="input textarea" rows="2" maxlength="80" placeholder="' + (isHold ? '예: 토요일 오전은 마감이라 다른 시간을 조율해요.' : '예: 해당 시간대 정원이 마감되었어요.') + '">' + esc(a.coachNote || '') + '</textarea></label>' +
+        '<div class="apply-help">' + (isHold ? '보류 중에도 신청 카드가 학부모 화면에 남고, 이 메모가 함께 표시돼요.' : '거절된 신청 카드에 이 메모가 함께 표시돼요.') + '</div>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+          '<button type="button" class="btn btn-ghost btn-lg" data-act="closeModal">취소</button>' +
+          '<button type="button" class="btn ' + (isHold ? 'btn-hold' : 'btn-no') + ' btn-lg" id="stSave">' + esc(status) + '로 변경</button>' +
+        '</div>' +
+      '</div>');
+    var btn = $('#stSave');
+    if (btn) btn.addEventListener('click', function () {
+      var memo = $('#stMemo') ? $('#stMemo').value.trim() : '';
+      closeModal();
+      setAppStatus(appId, status, memo);
+    });
+  }
+
   function openChangeReqModal(schedId) {
     var s = schedById(schedId);
     if (!s) return;
@@ -1770,7 +1804,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       st.applications.push({ id: e.id, coachId: e.coach_id, memberId: e.student_id,
         athleteName: String(e.athlete_name || '').trim() || '기본', grade: e.grade || '', parentName: e.parent_name || '',
         type: e.lesson_type || '체험', days: Array.isArray(e.days) ? e.days : [], time: e.preferred_time || '',
-        memo: e.memo || '', status: ST_TO_KO[e.status] || '대기', createdAt: cloudDay(e.created_at),
+        memo: splitMemo(e.memo).memo, coachNote: splitMemo(e.memo).coachNote, status: ST_TO_KO[e.status] || '대기', createdAt: cloudDay(e.created_at),
         consentPrivacy: !!e.consent_privacy, consentGuardian: !!e.consent_guardian });
     });
 
@@ -1944,7 +1978,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     });
   }
   function bootCloud() {
-    try { var sideLi = document.querySelector('.side ul li:last-child'); if (sideLi) sideLi.innerHTML = sideLi.innerHTML.replace('오프라인 단일 HTML · localStorage 데모', 'Supabase 무료 DB 실시간 동기화'); } catch (e0) {}
     state = emptyCloudState();
     render(); // 랜딩 먼저 표시
     var s = document.createElement('script');
@@ -2026,12 +2059,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     showToast('가입 완료! 받은 초대 링크로 열거나 내 주변 선생님을 찾아보세요.');
   }
 
-  function setAppStatus(appId, status) {
+  function setAppStatus(appId, status, note) {
     var a = appById(appId); if (!a) return;
-    if (a.status === status) { showToast('이미 ' + status + ' 상태예요.'); return; }
-    if (CLOUD) { cloudSetAppStatus(a, status); return; }
+    var editableNote = status === '보류' || status === '거절';
+    note = editableNote ? String(note || '').trim().slice(0, 80) : '';
+    if (a.status === status && (!editableNote || (a.coachNote || '') === note)) { showToast('이미 ' + status + ' 상태예요.'); return; }
+    if (CLOUD) { cloudSetAppStatus(a, status, note); return; }
     if (status === '수락') {
       a.status = '수락';
+      a.coachNote = '';
       var coach = coachById(a.coachId);
       var ms = state.memberships.filter(function (x) { return x.coachId === a.coachId && x.memberId === a.memberId; })[0];
       var note = '';
@@ -2061,14 +2097,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       return;
     }
     a.status = status;
+    a.coachNote = note;
     save(); render();
     showToast(status === '보류' ? a.athleteName + ' 선수 신청을 보류했어요.' : a.athleteName + ' 선수 신청을 거절했어요.');
   }
 
-  function cloudSetAppStatus(a, status) {
+  function cloudSetAppStatus(a, status, note) {
     var st = KO_TO_ST[status]; if (!st) return;
     var coach = coachById(a.coachId) || { packageCount: 10, place: '', region: '' };
     var upd = { status: st };
+    // 보류·거절 한 줄 메모는 스키마 변경 없이 memo 끝에 표시와 함께 저장 (수락 시에는 표시를 지워 정리)
+    upd.memo = (st === 'paused' || st === 'rejected') && note ? ((a.memo || '') + COACH_NOTE_SEP + note) : (a.memo || '');
     var note = '';
     if (st === 'accepted') {
       // '이미 회원' 여부는 같은 부모 계정이 아니라 '이 아이(이름)' 기준으로 판단 — 형제가 회원이어도 다른 자녀의 체험은 1회가 붙어요.
@@ -2095,7 +2134,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
       return chain.then(function () { return cloudLoad(); }).then(function () {
         if (st === 'accepted') showToast((a.athleteName || '기본') + ' 선수 신청을 수락했어요.' + note + (note ? '' : ' 일정 탭에서 확정할 수 있어요.'));
-        else showToast((a.athleteName || '기본') + ' 선수 신청을 ' + status + '했어요.');
+        else showToast((a.athleteName || '기본') + ' 선수 신청을 ' + status + '했어요.' + (note ? ' 한 줄 메모는 학부모 화면에도 보여요.' : ''));
       });
     });
   }
@@ -2381,7 +2420,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         render({ resetScroll: true }); break;
 
       case 'copyInvite': copyInvite(id); break;
-      case 'appStatus': setAppStatus(id, t.getAttribute('data-status')); break;
+      case 'appStatus': var stt = t.getAttribute('data-status'); if (stt === '보류' || stt === '거절') openStatusMemoModal(id, stt); else setAppStatus(id, stt); break;
       case 'markComplete': markComplete(id); break;
       case 'openAbsence': openAbsenceModal(id); break;
       case 'saveFeedback': saveFeedback(id); break;
