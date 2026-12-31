@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Teacher Link">
-<meta name="description" content="Teacher Link — 코치와 선수·학부모를 잇는 레슨 연결 관리 (무료 버전 데모, 오프라인 단일 HTML)">
-<title>Teacher Link · 코치와 선수를 잇는 레슨 관리</title>
+<meta name="description" content="Teacher Link — 선생님과 선수·학부모를 잇는 레슨 연결 관리 (무료 버전 데모, 오프라인 단일 HTML)">
+<title>Teacher Link · 선생님과 선수를 잇는 레슨 관리</title>
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Teacher%20Link%22%2C%22short_name%22%3A%22TeacherLink%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F3F6FA%22%2C%22theme_color%22%3A%22%230B1F3A%22%2C%22lang%22%3A%22ko%22%7D">
 <style>
 /* ===== Teacher Link · 무료 웹앱 시안 (모바일 우선) ===== */
@@ -516,10 +516,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="stage">
   <aside class="side" aria-hidden="true">
     <div class="side-brand"><svg class="logo" viewBox="0 0 40 40" style="width:38px;height:38px"><rect width="40" height="40" rx="12" fill="#10B981"/><path d="M20 7.5l10 7.2-3.8 11.8H13.8L10 14.7z" fill="none" stroke="#0B1F3A" stroke-width="2.1" stroke-linejoin="round"/><path d="M20 7.5v5M10 14.7l6.2 2.1M30 14.7l-6.2 2.1M13.8 26.5l2.4-4.4M26.2 26.5l-2.4-4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><span>Teacher<em>Link</em></span></div>
-    <h2>코치와 선수를<br>가장 쉽게 잇는 레슨 관리</h2>
+    <h2>선생님과 선수를<br>가장 쉽게 잇는 레슨 관리</h2>
     <p>전용 초대 링크로 연결하고, 신청·일정 조율부터 누적 레슨 횟수·출석까지 한 곳에서 확인하세요.</p>
     <ul>
-      <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg> 코치 / 선수·학부모 역할 분리</li>
+      <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7"/></svg> 선생님 / 선수·학부모 역할 분리</li>
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg> ?coach=id 초대 링크로 바로 연결</li>
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> 총 10회 중 4회 완료 · 잔여 6회 양쪽 확인</li>
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg> 오프라인 단일 HTML · localStorage 데모</li>
@@ -647,7 +647,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       { id: 'c3', name: '이준호', sport: '농구', region: '경기 광주시 경안동', place: '경안 체육관', career: '6년 지도 · 전 대학농구 주전 가드', intro: '드리블·슈팅 기본기부터 1:1·3:3 실전까지. 체력과 자신감을 같이 키워 줍니다.', slots: ['평일 저녁 17-21', '토 오후 13-18', '일 오전 9-13'], slotMemo: '화·목 18:00~20:00 / 토 14:00~17:00', feeSingle: 35000, packageCount: 10, packagePrice: 320000, review: '아이가 슛 자신감이 생겼어요 (학부모 후기)', rating: 4.7, reviews: 6 },
       { id: 'c4', name: '최하늘', sport: '수영', region: '성남시 분당구', place: '분당 스포츠센터 수영장', career: '12년 지도 · 생활체육지도자 1급', intro: '영법 기초부터 호흡법·생존수영까지. 물이 처음인 아이도 수준에 맞춰 천천히 지도합니다.', slots: ['평일 오후 14-17', '토 오전 9-13', '일 오전 9-13'], slotMemo: '화·목 15:00~18:00 / 토 10:00~12:00', feeSingle: 40000, packageCount: 10, packagePrice: 360000, review: '물을 무서워하던 아이가 이제 잘해요 (학부모 후기)', rating: 4.9, reviews: 21 },
       { id: 'c5', name: '정우성', sport: '야구', region: '경기 광주시 오포읍', place: '오포 야구장', career: '8년 지도 · 전 실업야구 투수', intro: '송구 폼과 타격 기본기, 경기 규칙까지. 부상 없는 올바른 자세를 먼저 잡아 줍니다.', slots: ['평일 저녁 17-21', '토 오전 9-13', '일 오후 13-18'], slotMemo: '수·금 17:00~19:00 / 일 14:00~17:00', feeSingle: 40000, packageCount: 10, packagePrice: 380000, review: '자세 교정을 세심하게 해 줘요 (학부모 후기)', rating: 4.8, reviews: 8 },
-      { id: 'c6', name: '한지민', sport: '축구', region: '경기 광주시 송정동', place: '송정 풋살파크', career: '5년 지도 · 여자 축구 클럽 코치', intro: '풋살·축구 기초와 볼 컨트롤을 즐겁게. 여자아이·저학년 전문으로 지도합니다.', slots: ['평일 오후 14-17', '토 오전 9-13'], slotMemo: '화·목 16:00~18:00 / 토 09:00~12:00', feeSingle: 35000, packageCount: 10, packagePrice: 300000, review: '친절하고 분위기를 잘 띄워 주세요 (학부모 후기)', rating: 4.9, reviews: 5 }
+      { id: 'c6', name: '한지민', sport: '축구', region: '경기 광주시 송정동', place: '송정 풋살파크', career: '5년 지도 · 여자 축구 클럽 선생님', intro: '풋살·축구 기초와 볼 컨트롤을 즐겁게. 여자아이·저학년 전문으로 지도합니다.', slots: ['평일 오후 14-17', '토 오전 9-13'], slotMemo: '화·목 16:00~18:00 / 토 09:00~12:00', feeSingle: 35000, packageCount: 10, packagePrice: 300000, review: '친절하고 분위기를 잘 띄워 주세요 (학부모 후기)', rating: 4.9, reviews: 5 }
     ];
     var members = [
       { id: 'p1', name: '최유진', grade: '초6', parent: '최은영', coachId: 'c1' },
@@ -779,19 +779,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     return '<div class="landing">' +
       '<header class="land-head"><div class="brand">' + logoSVG() + '<span>Teacher<em>Link</em></span></div><span class="ver-pill">' + (CLOUD ? '서버 연결됨' : '무료 배포 v1.0 · 데모') + '</span></header>' +
       '<div class="land-hero">' +
-        '<span class="hero-chip">' + ic('ball') + ' 코치 · 선수 · 학부모 레슨 연결</span>' +
-        '<h1>코치와 선수를<br>가장 쉽게 잇는 방법</h1>' +
+        '<span class="hero-chip">' + ic('ball') + ' 선생님 · 선수 · 학부모 레슨 연결</span>' +
+        '<h1>선생님과 선수를<br>가장 쉽게 잇는 방법</h1>' +
         '<p>전용 초대 링크로 연결하고, 신청·일정 조율부터<br class="pc-br"> 누적 레슨 횟수·출석까지 한 곳에서 확인해요.</p>' +
       '</div>' +
       '<div class="role-list">' +
         '<button class="role-card rc-coach" data-act="openRoleSheet" data-role="coach">' +
           '<div class="rc-icon">' + ic('whistle') + '</div>' +
-          '<div class="rc-body"><div class="rc-title">코치로 시작</div><div class="rc-desc">프로필·초대 링크·신청 수락·출석 체크</div></div>' +
+          '<div class="rc-body"><div class="rc-title">선생님으로 시작</div><div class="rc-desc">프로필·초대 링크·신청 수락·출석 체크</div></div>' +
           '<div class="rc-arrow">' + ic('arrowR') + '</div>' +
         '</button>' +
         '<button class="role-card rc-player" data-act="openRoleSheet" data-role="player">' +
           '<div class="rc-icon">' + ic('ball') + '</div>' +
-          '<div class="rc-body"><div class="rc-title">선수·학부모로 시작</div><div class="rc-desc">코치 찾기·체험 신청·내 레슨 현황</div></div>' +
+          '<div class="rc-body"><div class="rc-title">선수·학부모로 시작</div><div class="rc-desc">선생님 찾기·체험 신청·내 레슨 현황</div></div>' +
           '<div class="rc-arrow">' + ic('arrowR') + '</div>' +
         '</button>' +
       '</div>' +
@@ -801,9 +801,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div class="feat"><span class="feat-ic">' + ic('chart') + '</span><div><b>레슨 횟수 양쪽 확인</b><span>총 10회 중 4회 완료 · 잔여 6회</span></div></div>' +
       '</div>' +
       '<div class="land-note">' +
-        '<p><b>무료 배포 안내</b> 지금은 모든 기능을 무료로 제공해요. 코치가 늘면 상단 노출·그룹 관리·정산 엑셀·월 구독 같은 유료 기능이 추가될 수 있어요.</p>' +
+        '<p><b>무료 배포 안내</b> 지금은 모든 기능을 무료로 제공해요. 선생님이 늘면 상단 노출·그룹 관리·정산 엑셀·월 구독 같은 유료 기능이 추가될 수 있어요.</p>' +
         (CLOUD
-          ? '<p><b>서버 연결됨</b> Supabase 무료 DB에 저장되고, 코치·선수(학부모)가 서로 다른 폰에서도 같은 내용을 실시간으로 확인해요. 이메일로 로그인해요.</p>'
+          ? '<p><b>서버 연결됨</b> Supabase 무료 DB에 저장되고, 선생님·선수(학부모)가 서로 다른 폰에서도 같은 내용을 실시간으로 확인해요. 이메일로 로그인해요.</p>'
           : '<p><b>데모 안내</b> 지금은 서버 연결 전이라 입력한 내용이 이 기기 브라우저(localStorage)에만 저장돼요. Supabase 주소·anon 키를 넣으면 서버 모드로 자동 전환됩니다.</p>') +
       '</div>' +
       '<footer class="land-foot">© 2026 Teacher Link · ' + (CLOUD ? 'Supabase 연동' : '무료 버전 데모') + '</footer>' +
@@ -816,7 +816,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       var c = curCoach();
       return '<header class="app-header">' +
         '<div class="hdr-left"><div class="avatar av-' + sportKey(c.sport) + '">' + esc((c.name || '?').slice(0, 1)) + '</div>' +
-        '<div><div class="hdr-kicker">코치 모드</div><div class="hdr-name">' + esc(c.name) + ' 코치</div></div></div>' +
+        '<div><div class="hdr-kicker">선생님 모드</div><div class="hdr-name">' + esc(c.name) + ' 선생님</div></div></div>' +
         '<span class="hdr-pill">' + esc(c.sport) + '</span></header>';
     }
     var m = curMember();
@@ -837,7 +837,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         ['members', '회원', 'users', renew],
         ['profile', '프로필', 'user', 0]
       ];
-      return '<nav class="nav" aria-label="코치 메뉴">' + items.map(function (it) {
+      return '<nav class="nav" aria-label="선생님 메뉴">' + items.map(function (it) {
         return '<button class="nav-item ' + (ui.coachTab === it[0] ? 'on' : '') + '" data-act="cTab" data-tab="' + it[0] + '">' + ic(it[2]) + '<span>' + it[1] + '</span>' + (it[3] ? '<i class="nav-dot">' + it[3] + '</i>' : '') + '</button>';
       }).join('') + '</nav>';
     }
@@ -845,7 +845,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var renewP = state.memberships.filter(function (x) { return m.coachId && x.coachId === m.coachId && x.memberId === m.id && showRenew(x); }).length;
     var pitems = [
       ['lessons', '내 레슨', 'ball', renewP],
-      ['find', '코치 찾기', 'search', 0],
+      ['find', '선생님 찾기', 'search', 0],
       ['me', '내 정보', 'user', 0]
     ];
     return '<nav class="nav" aria-label="선수·학부모 메뉴">' + pitems.map(function (it) {
@@ -856,8 +856,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function playerSwitchHTML() {
     if (ui.playerTab === 'me') return '';
     return '<div class="seg-sticky"><div class="seg" role="tablist">' +
-      '<button class="seg-btn ' + (ui.playerTab === 'lessons' ? 'on' : '') + '" data-act="pTab" data-tab="lessons">내 코치</button>' +
-      '<button class="seg-btn ' + (ui.playerTab === 'find' ? 'on' : '') + '" data-act="pTab" data-tab="find">내 주변 코치 찾기</button>' +
+      '<button class="seg-btn ' + (ui.playerTab === 'lessons' ? 'on' : '') + '" data-act="pTab" data-tab="lessons">내 선생님</button>' +
+      '<button class="seg-btn ' + (ui.playerTab === 'find' ? 'on' : '') + '" data-act="pTab" data-tab="find">내 주변 선생님 찾기</button>' +
       '</div></div>';
   }
 
@@ -1061,7 +1061,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var linked = m.coachId === c.id;
     return '<article class="card coach-mini">' +
       '<div class="cm-main"><div class="avatar av-lg av-' + sportKey(c.sport) + '">' + esc(c.name.slice(0, 1)) + '</div>' +
-        '<div style="flex:1;min-width:0"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 코치</span>' : '') + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
         '<div class="cc-sub">' + esc(c.region) + ' · ' + esc(c.career) + '</div>' +
         '<div class="cc-rating">★ ' + esc(c.rating != null ? c.rating : '-') + ' <span class="muted">(후기 ' + esc(c.reviews || 0) + ')</span></div></div></div>' +
       '<div class="cm-fee-row"><span>1회 <b>' + money(c.feeSingle) + '</b></span><span>' + c.packageCount + '회권 <b>' + money(c.packagePrice) + '</b></span>' +
@@ -1072,7 +1072,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function coachProfileCardHTML(c, linked) {
     return '<article class="card coach-card">' +
       '<div class="cc-top"><div class="avatar av-lg av-' + sportKey(c.sport) + '">' + esc(c.name.slice(0, 1)) + '</div>' +
-        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 코치</span>' : '') + '</div>' +
+        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
           '<div class="cc-sub">' + esc(c.region) + ' · ' + esc(c.career) + '</div>' +
           '<div class="cc-rating">★ ' + esc(c.rating != null ? c.rating : '-') + ' <span class="muted">(후기 ' + esc(c.reviews || 0) + ')</span></div></div></div>' +
       '<p class="cc-intro">' + esc(c.intro || '') + '</p>' +
@@ -1087,11 +1087,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   function pendingCardHTML(a) {
     if (a.status === '보류') {
-      return '<div class="card notice blue" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 코치가 보류 중이에요</div>' +
+      return '<div class="card notice blue" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 선생님이 보류 중이에요</div>' +
         '<div>신청 내용: ' + esc(a.type) + ' 레슨 · ' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + ' · ' + fmtDot(a.createdAt) + ' 접수</div>' +
-        '<div class="small">일정을 조율하고 있어요. 코치가 확인하면 상태가 바뀝니다.</div></div>';
+        '<div class="small">일정을 조율하고 있어요. 선생님이 확인하면 상태가 바뀝니다.</div></div>';
     }
-    return '<div class="card notice amber" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 코치가 신청을 확인하고 있어요</div>' +
+    return '<div class="card notice amber" style="flex-direction:column;gap:4px"><div style="display:flex;gap:6px;align-items:center;font-weight:800">' + ic('clock') + ' 선생님이 신청을 확인하고 있어요</div>' +
       '<div>신청 내용: ' + esc(a.type) + ' 레슨 · ' + esc((a.days || []).join('·')) + ' ' + esc(a.time) + ' · ' + fmtDot(a.createdAt) + ' 접수</div>' +
       '<div class="small">수락되면 내 레슨 현황과 다음 일정이 자동으로 만들어져요.</div></div>';
   }
@@ -1102,8 +1102,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     if (!c) {
       return '<div class="empty big">' +
         '<div class="empty-ic">' + ic('link') + '</div>' +
-        '<div><b>아직 연결된 코치가 없어요</b><br>내 주변 코치를 찾거나, 코치에게 받은 초대 링크로 들어와 보세요.</div>' +
-        '<button class="btn btn-emerald btn-lg" data-act="pTab" data-tab="find">내 주변 코치 찾기</button>' +
+        '<div><b>아직 연결된 선생님이 없어요</b><br>내 주변 선생님을 찾거나, 선생님께 받은 초대 링크로 들어와 보세요.</div>' +
+        '<button class="btn btn-emerald btn-lg" data-act="pTab" data-tab="find">내 주변 선생님 찾기</button>' +
         '<div class="empty-tip">초대 링크 예: index.html?coach=c1</div>' +
       '</div>';
     }
@@ -1112,15 +1112,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var pendingApp = apps.filter(function (a) { return a.status === '대기' || a.status === '보류'; })[0];
     var rejectedApp = (!ms && !pendingApp) ? apps.filter(function (a) { return a.status === '거절'; })[0] : null;
     return '' +
-      (ui.inviteBanner === c.id ? '<div class="invite-banner">' + ic('link') + ' 초대 링크로 연결된 코치예요</div>' : '') +
+      (ui.inviteBanner === c.id ? '<div class="invite-banner">' + ic('link') + ' 초대 링크로 연결된 선생님이에요</div>' : '') +
       coachMiniHTML(c) +
       (pendingApp ? pendingCardHTML(pendingApp) : '') +
-      (rejectedApp ? '<div class="card notice red">' + ic('x') + '<div>아쉽지만 ' + esc(rejectedApp.days.join('·')) + ' ' + esc(rejectedApp.time) + ' ' + esc(rejectedApp.type) + ' 신청은 거절되었어요. 다른 시간이나 다른 코치를 찾아보세요.</div></div>' : '') +
+      (rejectedApp ? '<div class="card notice red">' + ic('x') + '<div>아쉽지만 ' + esc(rejectedApp.days.join('·')) + ' ' + esc(rejectedApp.time) + ' ' + esc(rejectedApp.type) + ' 신청은 거절되었어요. 다른 시간이나 다른 선생님을 찾아보세요.</div></div>' : '') +
       (ms ? playerLessonHTML(ms, c) : '') +
-      (!ms && !pendingApp ? '<div class="cta-card"><p>아직 이 코치에게 신청한 레슨이 없어요. 체험 레슨부터 가볍게 시작해 보세요.</p>' +
+      (!ms && !pendingApp ? '<div class="cta-card"><p>아직 이 선생님께 신청한 레슨이 없어요. 체험 레슨부터 가볍게 시작해 보세요.</p>' +
         '<button class="btn btn-emerald btn-lg btn-block" data-act="openApply" data-id="' + c.id + '">체험·레슨 신청하기</button></div>' : '') +
       (ms ? '<div style="margin-top:10px"><button class="btn btn-soft btn-block" data-act="openApply" data-id="' + c.id + '">' + ic('plus') + ' 추가 레슨 신청하기</button></div>' : '') +
-      '<div class="who-note">' + ic('refresh') + ' 코치 화면과 같은 데이터를 실시간으로 보여줘요 (' + (CLOUD ? 'Supabase 서버' : 'localStorage') + ')</div>';
+      '<div class="who-note">' + ic('refresh') + ' 선생님 화면과 같은 데이터를 실시간으로 보여줘요 (' + (CLOUD ? 'Supabase 서버' : 'localStorage') + ')</div>';
   }
 
   function playerLessonHTML(ms, c) {
@@ -1132,7 +1132,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var atts = ms.attendance.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
     var notes = (ms.notes || []).slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
     return '<section class="card lesson-card">' +
-      '<div class="lc-head"><div><div class="lc-kicker">내 레슨 현황</div><div class="lc-coach">' + esc(c.name) + ' 코치 · ' + (ms.type === '체험' ? '체험 레슨' : '정규 ' + ms.total + '회권') + '</div></div>' +
+      '<div class="lc-head"><div><div class="lc-kicker">내 레슨 현황</div><div class="lc-coach">' + esc(c.name) + ' 선생님 · ' + (ms.type === '체험' ? '체험 레슨' : '정규 ' + ms.total + '회권') + '</div></div>' +
         (renew ? '<span class="badge b-renew">' + ic('bell') + ' 재등록 안내</span>' : '') + '</div>' +
       '<div class="lc-count">총 ' + ms.total + '회 중 <b class="em">' + ms.completed + '회 완료</b> · 잔여 <b>' + rem + '회</b></div>' +
       '<div class="lc-bar"><div class="progress lg"><i style="width:' + pct + '%"></i></div><span class="pct">' + pct + '%</span></div>' +
@@ -1146,8 +1146,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           : '<div class="nb-place muted">예정된 일정이 없어요.</div>') +
       '</div>' +
       '<div class="fb-show">' +
-        '<div class="fbs-l">' + ic('chat') + ' 코치 1줄 피드백</div>' +
-        (fb ? '<div class="fbs-text">“' + esc(fb.text) + '”</div><div class="fbs-date">' + esc(c.name) + ' 코치 · ' + fmtDate(fb.date) + '</div>'
+        '<div class="fbs-l">' + ic('chat') + ' 선생님 1줄 피드백</div>' +
+        (fb ? '<div class="fbs-text">“' + esc(fb.text) + '”</div><div class="fbs-date">' + esc(c.name) + ' 선생님 · ' + fmtDate(fb.date) + '</div>'
           : '<div class="fbs-text muted">아직 도착한 피드백이 없어요.</div>') +
       '</div>' +
       '<div class="hist">' +
@@ -1157,7 +1157,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           return '<div class="note-item"><span class="tag ' + (n.type === '결석' ? 'tag-abs' : 'tag-make') + '">' + esc(n.type) + '</span> <span class="muted">' + fmtDot(n.date) + '</span> ' + esc(n.memo) + '</div>';
         }).join('') + '</div>' : '') +
       '</div>' +
-      '<div class="sync-note">' + ic('refresh') + ' 코치가 체크한 내용이 이 화면에 바로 반영돼요</div>' +
+      '<div class="sync-note">' + ic('refresh') + ' 선생님이 체크한 내용이 이 화면에 바로 반영돼요</div>' +
     '</section>';
   }
 
@@ -1166,7 +1166,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var linked = m.coachId === c.id;
     return '<article class="card coach-card" data-act="openCoachDetail" data-id="' + c.id + '" style="cursor:pointer">' +
       '<div class="cc-top"><div class="avatar av-lg av-' + sportKey(c.sport) + '">' + esc(c.name.slice(0, 1)) + '</div>' +
-        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 코치</span>' : '') + '</div>' +
+        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
           '<div class="cc-sub">' + esc(c.region) + '</div>' +
           '<div class="cc-rating">★ ' + esc(c.rating != null ? c.rating : '-') + ' <span class="muted">(후기 ' + esc(c.reviews || 0) + ') · ' + esc(c.career) + '</span></div></div></div>' +
       '<p class="cc-intro">' + esc(c.intro || '') + '</p>' +
@@ -1184,22 +1184,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     });
     var regionOpts = ['전체'].concat(REGIONS);
     if (fr !== '전체' && regionOpts.indexOf(fr) < 0) regionOpts.push(fr);
-    return '<div class="find-head"><h2>내 주변 코치 찾기</h2><p>종목과 지역으로 골라 체험·레슨을 신청해 보세요. 코치가 늘어나면 이 목록에서 바로 찾을 수 있어요.</p></div>' +
+    return '<div class="find-head"><h2>내 주변 선생님 찾기</h2><p>종목과 지역으로 골라 체험·레슨을 신청해 보세요. 선생님이 늘어나면 이 목록에서 바로 찾을 수 있어요.</p></div>' +
       '<div class="chip-row" role="tablist">' + ['전체'].concat(SPORTS).map(function (s) {
         return '<button class="fchip ' + (fs === s ? 'on' : '') + '" data-act="setSport" data-v="' + esc(s) + '">' + esc(s) + '</button>';
       }).join('') + '</div>' +
       '<div class="filter-row"><select class="input select" id="regionSel" data-change="region" aria-label="지역 필터">' +
         regionOpts.map(function (r) { return '<option value="' + esc(r) + '" ' + (fr === r ? 'selected' : '') + '>' + (r === '전체' ? '지역: 전체' : esc(r)) + '</option>'; }).join('') +
-      '</select><span class="res-count">코치 <b>' + list.length + '</b>명</span></div>' +
-      '<div class="list">' + (list.map(coachListCardHTML).join('') || emptyBox('조건에 맞는 코치가 없어요.<br>종목이나 지역 필터를 바꿔 보세요.')) + '</div>';
+      '</select><span class="res-count">선생님 <b>' + list.length + '</b>명</span></div>' +
+      '<div class="list">' + (list.map(coachListCardHTML).join('') || emptyBox('조건에 맞는 선생님이 없어요.<br>종목이나 지역 필터를 바꿔 보세요.')) + '</div>';
   }
 
   function coachDetailHTML(id) {
     var c = coachById(id);
-    if (!c) return '<button class="back-btn" data-act="backToList">' + ic('arrowL') + ' 코치 목록으로</button>' + emptyBox('코치를 찾을 수 없어요.');
+    if (!c) return '<button class="back-btn" data-act="backToList">' + ic('arrowL') + ' 선생님 목록으로</button>' + emptyBox('선생님을 찾을 수 없어요.');
     var m = curMember();
     var linked = m.coachId === c.id;
-    return '<button class="back-btn" data-act="backToList">' + ic('arrowL') + ' 코치 목록으로</button>' +
+    return '<button class="back-btn" data-act="backToList">' + ic('arrowL') + ' 선생님 목록으로</button>' +
       coachProfileCardHTML(c, linked) +
       '<div class="cta-row"><button class="btn btn-emerald btn-lg btn-block" data-act="openApply" data-id="' + c.id + '">체험·레슨 신청하기</button></div>' +
       '<div class="who-note">' + ic('shield') + ' 신청서 작성 시 개인정보 수집·이용 동의와 만 14세 미만 법정대리인 동의를 받아요.</div>';
@@ -1214,7 +1214,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div class="applicant"><div class="avatar av-lg av-player">' + esc(m.name.slice(0, 1)) + '</div>' +
           '<div><div class="app-name">' + esc(m.name) + ' <span class="muted">· ' + esc(m.grade) + '</span></div>' +
           '<div class="app-sub">학부모(보호자) ' + esc(m.parent || '-') + '</div></div></div>' +
-        '<div class="kv"><span>연결된 코치</span><b>' + (c ? esc(c.name) + ' 코치 · ' + esc(c.sport) : '아직 없음') + '</b></div>' +
+        '<div class="kv"><span>연결된 선생님</span><b>' + (c ? esc(c.name) + ' 선생님 · ' + esc(c.sport) : '아직 없음') + '</b></div>' +
         '<div class="kv"><span>신청 내역</span><b>' + apps.length + '건</b></div>' +
       '</div>' +
       '<div class="sec-head"><h3>개인정보 동의 내역</h3><span class="sec-sub">신청 시 체크한 동의</span></div>' +
@@ -1237,11 +1237,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           '<div class="acct-info"><div class="acct-name">' + esc(c.name) + ' <span class="muted" style="font-weight:600">· ' + esc(c.sport) + '</span></div>' +
           '<div class="acct-sub">' + esc(c.region) + ' · ' + esc(c.career) + '</div></div><span class="acct-go">시작 →</span></button>';
       }).join('');
-      openModal('<div class="sheet-handle"></div><h3 class="sheet-title">코치로 시작</h3>' +
-        '<p class="sheet-sub">데모 코치 계정을 골라 바로 체험하거나, 새 코치로 가입하세요.</p>' +
+      openModal('<div class="sheet-handle"></div><h3 class="sheet-title">선생님으로 시작</h3>' +
+        '<p class="sheet-sub">데모 선생님 계정을 골라 바로 체험하거나, 새 선생님으로 가입하세요.</p>' +
         '<div class="acct-list">' + list + '</div>' +
         '<div class="or-line"><span>또는</span></div>' +
-        '<button class="btn btn-navy btn-lg btn-block" data-act="openCoachSignup">' + ic('plus') + ' 새 코치로 가입하기</button>');
+        '<button class="btn btn-navy btn-lg btn-block" data-act="openCoachSignup">' + ic('plus') + ' 새 선생님으로 가입하기</button>');
     } else {
       var seededIds = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
       var demo = ['p1', 'p2', 'p3'].map(memberById).filter(Boolean)
@@ -1249,14 +1249,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       var plist = demo.map(function (m) {
         var c = m.coachId ? coachById(m.coachId) : null;
         var ms = c ? state.memberships.filter(function (x) { return x.coachId === c.id && x.memberId === m.id; })[0] : null;
-        var sub = c ? (c.name + ' 코치 · ' + (ms ? '총 ' + ms.total + '회 중 ' + ms.completed + '회 완료 · 잔여 ' + remaining(ms) + '회' : '신청 검토 중')) : '연결된 코치 없음 · 코치 찾기부터';
+        var sub = c ? (c.name + ' 선생님 · ' + (ms ? '총 ' + ms.total + '회 중 ' + ms.completed + '회 완료 · 잔여 ' + remaining(ms) + '회' : '신청 검토 중')) : '연결된 선생님 없음 · 선생님 찾기부터';
         return '<button class="acct-row" data-act="loginPlayer" data-id="' + m.id + '">' +
           '<div class="avatar av-player">' + esc(m.name.slice(0, 1)) + '</div>' +
           '<div class="acct-info"><div class="acct-name">' + esc(m.name) + ' <span class="muted" style="font-weight:600">· ' + esc(m.grade) + '</span></div>' +
           '<div class="acct-sub">' + esc(sub) + '</div></div><span class="acct-go">시작 →</span></button>';
       }).join('');
       openModal('<div class="sheet-handle"></div><h3 class="sheet-title">선수·학부모로 시작</h3>' +
-        '<p class="sheet-sub">데모 계정을 골라 내 레슨 현황을 체험해 보세요. 코치 화면과 같은 데이터를 실시간으로 보여줘요.</p>' +
+        '<p class="sheet-sub">데모 계정을 골라 내 레슨 현황을 체험해 보세요. 선생님 화면과 같은 데이터를 실시간으로 보여줘요.</p>' +
         '<div class="acct-list">' + plist + '</div>' +
         '<div class="or-line"><span>또는</span></div>' +
         '<button class="btn btn-navy btn-lg btn-block" data-act="openPlayerSignup">' + ic('plus') + ' 새 선수·학부모로 가입하기</button>');
@@ -1264,7 +1264,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
 
   function openCoachSignup() {
-    openModal('<div class="sheet-handle"></div><div class="modal-head"><div><h3 class="sheet-title">새 코치로 가입</h3><p class="sheet-sub">기본 정보만 입력하면 바로 내 프로필과 초대 링크가 만들어져요.</p></div>' +
+    openModal('<div class="sheet-handle"></div><div class="modal-head"><div><h3 class="sheet-title">새 선생님으로 가입</h3><p class="sheet-sub">기본 정보만 입력하면 바로 내 프로필과 초대 링크가 만들어져요.</p></div>' +
       '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
       '<div class="form-body">' +
         '<label class="field"><span>이름 <em>필수</em></span><input id="suName" class="input" maxlength="20" placeholder="예: 홍길동"></label>' +
@@ -1272,7 +1272,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           '<label class="field"><span>종목</span><select id="suSport" class="input select">' + SPORTS.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label>' +
           '<label class="field"><span>지역</span><select id="suRegion" class="input select">' + REGIONS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select></label>' +
         '</div>' +
-        '<label class="field"><span>경력 <em>필수</em></span><input id="suCareer" class="input" maxlength="40" placeholder="예: 5년 지도 · 초등 축구 클럽 코치"></label>' +
+        '<label class="field"><span>경력 <em>필수</em></span><input id="suCareer" class="input" maxlength="40" placeholder="예: 5년 지도 · 초등 축구 클럽 선생님"></label>' +
         '<div class="field-2">' +
           '<label class="field"><span>1회 비용(원)</span><input id="suFee" class="input" inputmode="numeric" placeholder="40000"></label>' +
           '<label class="field"><span>10회권 비용(원)</span><input id="suPkg" class="input" inputmode="numeric" placeholder="350000"></label>' +
@@ -1282,7 +1282,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
 
   function openPlayerSignup() {
-    openModal('<div class="sheet-handle"></div><div class="modal-head"><div><h3 class="sheet-title">새 선수·학부모로 가입</h3><p class="sheet-sub">가입 후 초대 링크로 들어오거나 코치를 찾아 신청할 수 있어요.</p></div>' +
+    openModal('<div class="sheet-handle"></div><div class="modal-head"><div><h3 class="sheet-title">새 선수·학부모로 가입</h3><p class="sheet-sub">가입 후 초대 링크로 들어오거나 선생님을 찾아 신청할 수 있어요.</p></div>' +
       '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
       '<div class="form-body">' +
         '<label class="field"><span>선수 이름 <em>필수</em></span><input id="spName" class="input" maxlength="20" placeholder="예: 김민준"></label>' +
@@ -1300,7 +1300,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     if (!c) return;
     var m = curMember();
     var html = '<div class="sheet-handle"></div>' +
-      '<div class="modal-head"><div><h3 class="sheet-title">체험·레슨 신청</h3><p class="sheet-sub">' + esc(c.name) + ' 코치 · ' + esc(c.sport) + ' · ' + esc(c.region) + '</p></div>' +
+      '<div class="modal-head"><div><h3 class="sheet-title">체험·레슨 신청</h3><p class="sheet-sub">' + esc(c.name) + ' 선생님 · ' + esc(c.sport) + ' · ' + esc(c.region) + '</p></div>' +
       '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
       '<div class="form-body">' +
         '<div class="field"><span>레슨 유형</span>' +
@@ -1386,7 +1386,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           if (r.error) { cbtn.disabled = false; cbtn.textContent = '신청서 제출하기'; showToast('신청 전송 실패: ' + (r.error.message || r.error)); return; }
           closeModal();
           ui.playerTab = 'lessons'; ui.detailCoachId = null; ui.inviteBanner = null;
-          showToast('신청이 접수됐어요! 코치가 확인하면 바로 상태가 바뀝니다.');
+          showToast('신청이 접수됐어요! 선생님이 확인하면 바로 상태가 바뀝니다.');
           return cloudLoad().then(function () { render({ resetScroll: true }); });
         });
         return;
@@ -1404,7 +1404,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       closeModal();
       ui.playerTab = 'lessons'; ui.detailCoachId = null; ui.inviteBanner = null;
       render({ resetScroll: true });
-      showToast('신청이 접수됐어요! 코치가 확인하면 바로 상태가 바뀝니다.');
+      showToast('신청이 접수됐어요! 선생님이 확인하면 바로 상태가 바뀝니다.');
     });
     refreshType();
     validate();
@@ -1472,7 +1472,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           proposed_time: kstToISO(d, t), note: memo, status: 'pending' }).then(function (r) {
           if (r.error) { showToast('요청 실패: ' + (r.error.message || r.error)); return; }
           closeModal();
-          showToast('일정 변경 요청을 보냈어요. 코치가 확인하면 확정돼요.');
+          showToast('일정 변경 요청을 보냈어요. 선생님이 확인하면 확정돼요.');
           return cloudLoad();
         });
         return;
@@ -1480,7 +1480,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       s.changeRequest = { date: d, time: t, memo: memo, at: todayISO() };
       s.status = '변경 요청';
       save(); closeModal(); render();
-      showToast('일정 변경 요청을 보냈어요. 코치가 확인하면 확정돼요.');
+      showToast('일정 변경 요청을 보냈어요. 선생님이 확인하면 확정돼요.');
     });
   }
 
@@ -1533,19 +1533,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function openAuthSheet(role, mode) {
     mode = mode === 'signup' ? 'signup' : 'login';
     var isCoach = role === 'coach';
-    var title = isCoach ? '코치로 시작' : '선수·학부모로 시작';
-    var sub = isCoach ? '이메일로 코치 계정에 로그인하거나 새로 가입하세요. 프로필과 초대 링크가 서버에 저장돼요.'
-      : '이메일로 로그인하거나 새로 가입하세요. 코치에게 받은 초대 링크(?coach=...)로 열면 바로 연결돼요.';
+    var title = isCoach ? '선생님으로 시작' : '선수·학부모로 시작';
+    var sub = isCoach ? '이메일로 선생님 계정에 로그인하거나 새로 가입하세요. 프로필과 초대 링크가 서버에 저장돼요.'
+      : '이메일로 로그인하거나 새로 가입하세요. 선생님께 받은 초대 링크(?coach=...)로 열면 바로 연결돼요.';
     var extra = '';
     if (mode === 'signup') {
       if (isCoach) {
         extra =
-          '<label class="field"><span>코치 이름 <em>필수</em></span><input id="auName" class="input" maxlength="20" placeholder="예: 홍길동"></label>' +
+          '<label class="field"><span>선생님 이름 <em>필수</em></span><input id="auName" class="input" maxlength="20" placeholder="예: 홍길동"></label>' +
           '<div class="field-2">' +
             '<label class="field"><span>종목</span><select id="auSport" class="input select">' + SPORTS.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label>' +
             '<label class="field"><span>지역</span><select id="auRegion" class="input select">' + REGIONS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select></label>' +
           '</div>' +
-          '<label class="field"><span>경력 <em>필수</em></span><input id="auCareer" class="input" maxlength="40" placeholder="예: 5년 지도 · 초등 축구 클럽 코치"></label>' +
+          '<label class="field"><span>경력 <em>필수</em></span><input id="auCareer" class="input" maxlength="40" placeholder="예: 5년 지도 · 초등 축구 클럽 선생님"></label>' +
           '<div class="field-2">' +
             '<label class="field"><span>1회 비용(원)</span><input id="auFee" class="input" inputmode="numeric" placeholder="40000"></label>' +
             '<label class="field"><span>10회권 비용(원)</span><input id="auPkg" class="input" inputmode="numeric" placeholder="350000"></label>' +
@@ -1588,9 +1588,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     if (p.role === 'coach') { ui.coachTab = isNew ? 'profile' : 'home'; }
     else { ui.playerTab = 'lessons'; ui.detailCoachId = null; }
     if (p.role !== role) {
-      showToast('이 계정은 ' + (p.role === 'coach' ? '코치' : '선수·학부모') + ' 계정이에요. ' + (p.role === 'coach' ? '코치 화면' : '선수·학부모 화면') + '으로 열었어요.');
+      showToast('이 계정은 ' + (p.role === 'coach' ? '선생님' : '선수·학부모') + ' 계정이에요. ' + (p.role === 'coach' ? '선생님 화면' : '선수·학부모 화면') + '으로 열었어요.');
     } else {
-      showToast((isNew ? '환영해요, ' : '다시 오신 걸 환영해요, ') + (p.name || '') + (p.role === 'coach' ? ' 코치님!' : '님!'));
+      showToast((isNew ? '환영해요, ' : '다시 오신 걸 환영해요, ') + (p.name || '') + (p.role === 'coach' ? ' 선생님!' : '님!'));
     }
     applyInviteParam();
     render({ resetScroll: true });
@@ -1621,7 +1621,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var email = (document.getElementById('auEmail').value || '').trim();
     var pw = document.getElementById('auPassword').value || '';
     var name = (document.getElementById('auName').value || '').trim();
-    if (!name) { authError(isCoach ? '코치 이름을 입력해 주세요.' : '선수 이름을 입력해 주세요.'); return; }
+    if (!name) { authError(isCoach ? '선생님 이름을 입력해 주세요.' : '선수 이름을 입력해 주세요.'); return; }
     var meta = { role: role, name: name };
     if (isCoach) {
       var career = (document.getElementById('auCareer').value || '').trim();
@@ -1695,7 +1695,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
 
   function makeCoachFromProfile(p) {
-    return { id: p.id, name: p.name || '코치', sport: p.sport || SPORTS[0], region: p.region || REGIONS[0], place: p.place || '',
+    return { id: p.id, name: p.name || '선생님', sport: p.sport || SPORTS[0], region: p.region || REGIONS[0], place: p.place || '',
       career: p.experience || '', intro: p.bio || '', slots: Array.isArray(p.slots) ? p.slots : [], slotMemo: p.slot_memo || '',
       feeSingle: Number(p.fee_single) || 0, packageCount: Number(p.package_count) || 10, packagePrice: Number(p.package_price) || 0,
       review: '', rating: p.rating != null ? Number(p.rating) : 0, reviews: Number(p.reviews) || 0,
@@ -1817,7 +1817,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       if (cloud.firstInviteShown !== code) {
         cloud.firstInviteShown = code;
         ui.playerTab = 'lessons'; ui.detailCoachId = null;
-        setTimeout(function () { showToast('초대 링크로 ' + c.name + ' 코치 프로필에 연결됐어요.'); }, 350);
+        setTimeout(function () { showToast('초대 링크로 ' + c.name + ' 선생님 프로필에 연결됐어요.'); }, 350);
       }
     } catch (e) { /* URL 파싱 실패 시 무시 */ }
   }
@@ -1927,7 +1927,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     state.lastCoachId = id;
     ui.coachTab = 'home';
     save(); closeModal(); render({ resetScroll: true });
-    showToast(c.name + ' 코치로 시작합니다.');
+    showToast(c.name + ' 선생님으로 시작합니다.');
   }
   function loginPlayer(id) {
     var m = memberById(id); if (!m) return;
@@ -1962,7 +1962,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     state.session = { role: 'coach', coachId: c.id }; state.lastCoachId = c.id;
     ui.coachTab = 'profile';
     save(); closeModal(); render({ resetScroll: true });
-    showToast('환영해요, ' + c.name + ' 코치님! 프로필을 마저 채워 보세요.');
+    showToast('환영해요, ' + c.name + ' 선생님! 프로필을 마저 채워 보세요.');
   }
   function signupPlayer() {
     var name = $('#spName').value.trim(), parent = $('#spParent').value.trim();
@@ -1973,7 +1973,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     state.session = { role: 'player', memberId: m.id }; state.lastPlayerId = m.id;
     ui.playerTab = 'lessons'; ui.detailCoachId = null; ui.inviteBanner = null;
     save(); closeModal(); render({ resetScroll: true });
-    showToast('가입 완료! 받은 초대 링크로 열거나 내 주변 코치를 찾아보세요.');
+    showToast('가입 완료! 받은 초대 링크로 열거나 내 주변 선생님을 찾아보세요.');
   }
 
   function setAppStatus(appId, status) {
@@ -2387,9 +2387,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
           if (m) m.coachId = cid;
           ui.playerTab = 'lessons'; ui.detailCoachId = null; ui.inviteBanner = cid;
           save();
-          setTimeout(function () { showToast('초대 링크로 ' + c.name + ' 코치 프로필에 연결됐어요.'); }, 350);
+          setTimeout(function () { showToast('초대 링크로 ' + c.name + ' 선생님 프로필에 연결됐어요.'); }, 350);
         } else {
-          setTimeout(function () { showToast('초대 링크의 코치를 찾을 수 없어요.'); }, 350);
+          setTimeout(function () { showToast('초대 링크의 선생님을 찾을 수 없어요.'); }, 350);
         }
       }
     } catch (e) { /* URL 파싱 실패 시 무시 */ }
