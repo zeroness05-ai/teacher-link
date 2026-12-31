@@ -535,6 +535,59 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .pc-br{display:inline;}
 }
 
+/* ---------- 과목 확장 · 후기 ---------- */
+.av-kor{background:#EDE9FE; color:#5B21B6;}
+.av-eng{background:#DBEAFE; color:#1D4ED8;}
+.av-math{background:#FCE7F3; color:#BE185D;}
+.av-sci{background:#D1FAE5; color:#047857;}
+.av-soc{background:#FEF3C7; color:#92400E;}
+.av-code{background:#E0E7FF; color:#3730A3;}
+.av-music{background:#FFE4E6; color:#BE123C;}
+.av-art{background:#FFEDD5; color:#C2410C;}
+.tag-sub{background:#E0F2FE; color:#075985; font-size:10.5px; padding:2px 7px; border-radius:999px; font-weight:700;}
+.subj-grid{display:flex; flex-wrap:wrap; gap:6px;}
+.subj-chip{border:1.5px solid var(--sl-200); background:#fff; color:var(--sl-600); font-size:12px; font-weight:700; border-radius:999px; padding:6px 11px; cursor:pointer; line-height:1.2;}
+.subj-chip.on{background:var(--em); border-color:var(--em); color:#fff;}
+.subj-chip.subj-custom{border-style:dashed;}
+.subj-chip.subj-custom.on{border-style:solid; background:var(--navy); border-color:var(--navy); color:#fff;}
+.subj-custom-row{display:flex; gap:6px; margin-top:7px;}
+.subj-custom-row .input{flex:1; min-width:0;}
+.stars{display:inline-flex; gap:1px; font-size:12.5px; color:#F59E0B; letter-spacing:-.02em; line-height:1;}
+.stars .off{color:#E2E8F0;}
+.rv-card{display:flex; flex-direction:column; gap:10px;}
+.rv-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.rv-avg{display:flex; align-items:center; gap:11px;}
+.rv-avg-n{font-size:30px; font-weight:800; color:var(--navy); line-height:1; letter-spacing:-.03em;}
+.rv-avg-s{display:flex; flex-direction:column; gap:3px; font-size:11.5px; color:var(--sl-500);}
+.rv-item{display:flex; flex-direction:column; gap:5px; border-top:1px dashed var(--line); padding-top:10px;}
+.rv-item:first-child{border-top:none; padding-top:0;}
+.rv-mine{border-top:1px dashed var(--line); padding-top:10px;}
+.rv-mine .rv-item{border-top:none; padding-top:0;}
+.rv-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.rv-who{font-size:12.5px; font-weight:800; color:var(--navy);}
+.rv-score{font-size:11px; font-weight:700; color:#D97706;}
+.rv-date{font-size:10.5px; color:var(--sl-400); margin-left:auto;}
+.rv-text{font-size:13px; color:var(--sl-700); line-height:1.55; word-break:keep-all;}
+.rv-reply{background:#F7FAFD; border:1px solid var(--line); border-left:3px solid var(--em); border-radius:10px; padding:7px 9px; font-size:12px; color:var(--sl-600); line-height:1.5; word-break:keep-all;}
+.rv-reply b{display:flex; align-items:center; gap:4px; font-size:11px; color:var(--em-dd); margin-bottom:2px;}
+.rv-reply .ic{width:12px; height:12px;}
+.rv-actions{display:flex; gap:6px; flex-wrap:wrap; margin-top:2px;}
+.rv-empty{font-size:12.5px; color:var(--sl-500); background:var(--sl-100); border-radius:12px; padding:13px 10px; text-align:center; line-height:1.55;}
+.rv-note{display:flex; align-items:flex-start; gap:5px; font-size:11.5px; color:var(--sl-600); background:#F8FAFC; border:1px solid var(--line); border-radius:10px; padding:8px 10px; line-height:1.45;}
+.rv-note .ic{width:13px; height:13px; flex-shrink:0; margin-top:1px; color:var(--em-d);}
+.rv-local{background:var(--am-bg); border-color:var(--am-line); color:#92400E; margin-top:8px;}
+.rv-local .ic{color:#B45309;}
+.rv-list{display:flex; flex-direction:column; gap:0;}
+.star-pick{display:flex; gap:4px;}
+.star-btn{border:none; background:none; font-size:32px; line-height:1; color:var(--sl-200); padding:0 2px; cursor:pointer;}
+.star-btn.on{color:#F59E0B;}
+.fb-kinds{display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;}
+.fb-kind{display:flex; flex-direction:column; gap:2px; align-items:flex-start; padding:9px 8px; border-radius:12px; border:1.5px solid var(--sl-200); background:#fff; cursor:pointer; text-align:left;}
+.fb-kind b{font-size:12.5px; color:var(--navy);}
+.fb-kind span{font-size:10px; color:var(--sl-500); line-height:1.35; word-break:keep-all;}
+.fb-kind.on{border-color:var(--em); background:var(--em-bg); box-shadow:0 0 0 3px rgba(16,185,129,.12);}
+.fb-kind.on b{color:var(--em-dd);}
+
 </style>
 </head>
 <body>
@@ -583,7 +636,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     CLOUD = false;
   }
   var db = null;
-  var cloud = { user: null, profile: null, channel: null, pollTimer: null, lastJson: '', pendingJson: '', firstInviteShown: '', loading: false };
+  var cloud = { user: null, profile: null, channel: null, rvChannel: null, pollTimer: null, lastJson: '', pendingJson: '', firstInviteShown: '', loading: false, loaded: false, reviewsReady: null, subjectsCol: false, feedbackReady: null };
   var reloadTimer = null;
 
   /* ---------------- 1. 상수·유틸 ---------------- */
@@ -591,6 +644,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var DAY_ORDER = ['월', '화', '수', '목', '금', '토', '일'];
   var SPORTS = ['축구', '농구', '배드민턴', '수영', '야구', '테니스', '태권도'];
+  // 과목·분야 확장 목록 (기존 스포츠 항목 보존 + 교과·예체능 추가). 직접 입력 과목은 화면에서 추가
+  var SUBJECTS = SPORTS.concat(['국어', '영어', '수학', '과학', '사회', '코딩', '음악·악기', '미술']);
+  var SUBJ_SEP = ' ┇과목┇ ';
+  var MAX_SUBJECTS = 3;
+  var MAX_REVIEW_LEN = 200;
+  var MAX_FEEDBACK_LEN = 300;
+  var FEEDBACK_LS_KEY = 'teacherlink_feedback_local_v1';
+  var REVIEWS_LS_KEY = 'teacherlink_reviews_local_v1';
   var REGIONS = ['경기 광주시 탄벌동', '경기 광주시 송정동', '경기 광주시 경안동', '경기 광주시 오포읍', '경기 광주시 초월읍', '성남시 분당구'];
   var TIMES = ['09:00', '10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'];
   var SLOT_OPTS = ['평일 오후 14-17', '평일 저녁 17-21', '토 오전 9-13', '토 오후 13-18', '일 오전 9-13', '일 오후 13-18'];
@@ -623,8 +684,85 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     return d;
   }
   function sportKey(sport) {
-    return ({ '축구': 'soccer', '농구': 'basket', '배드민턴': 'badminton', '수영': 'swim', '야구': 'base', '테니스': 'tennis', '태권도': 'tae' })[sport] || 'etc';
+    return ({ '축구': 'soccer', '농구': 'basket', '배드민턴': 'badminton', '수영': 'swim', '야구': 'base', '테니스': 'tennis', '태권도': 'tae',
+      '국어': 'kor', '영어': 'eng', '수학': 'math', '과학': 'sci', '사회': 'soc', '코딩': 'code', '음악·악기': 'music', '미술': 'art' })[sport] || 'etc';
   }
+
+  /* ---------------- 1-b. 과목 · 후기 헬퍼 ---------------- */
+  // 과목은 DB에 subjects 컬럼이 생기면 그 컬럼에, 아직 없으면 기존 bio 끝에 구분자(┇과목┇)로 안전하게 보관
+  function splitCoachBio(raw) {
+    raw = String(raw == null ? '' : raw);
+    var i = raw.indexOf(SUBJ_SEP);
+    if (i < 0) return { bio: raw, subjects: [] };
+    var arr = [];
+    try { var a = JSON.parse(raw.slice(i + SUBJ_SEP.length)); if (Array.isArray(a)) arr = a; } catch (e) { arr = []; }
+    var out = [];
+    arr.forEach(function (s) {
+      s = String(s == null ? '' : s).replace(/[┇]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+      if (s && out.indexOf(s) < 0 && out.length < MAX_SUBJECTS) out.push(s);
+    });
+    return { bio: raw.slice(0, i), subjects: out };
+  }
+  function bioWithSubjects(bio, subjects) {
+    var base = splitCoachBio(bio).bio;
+    var list = (subjects || []).slice(0, MAX_SUBJECTS);
+    return list.length ? base + SUBJ_SEP + JSON.stringify(list) : base;
+  }
+  function cleanSubject(v) {
+    return String(v == null ? '' : v).replace(/[┇]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  }
+  function coachSubjects(c) {
+    if (!c) return [];
+    if (Array.isArray(c.subjects) && c.subjects.length) return c.subjects.slice(0, MAX_SUBJECTS);
+    return c.sport ? [c.sport] : [];
+  }
+  function subjectTagsHTML(c) {
+    return coachSubjects(c).map(function (s, i) { return '<span class="' + (i === 0 ? 'tag-sport' : 'tag-sub') + '">' + esc(s) + '</span>'; }).join(' ');
+  }
+  function reviewsOf(coachId) {
+    return (state.reviews || []).filter(function (r) { return r.coachId === coachId; })
+      .sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+  }
+  function reviewStats(coachId) {
+    var list = reviewsOf(coachId);
+    if (!list.length) return { avg: 0, count: 0 };
+    var sum = 0; list.forEach(function (r) { sum += Number(r.rating) || 0; });
+    return { avg: sum / list.length, count: list.length };
+  }
+  function reviewById(id) { return (state.reviews || []).filter(function (r) { return r.id === id; })[0] || null; }
+  function myReviewFor(coachId, memberId) {
+    if (!memberId) return null;
+    return (state.reviews || []).filter(function (r) { return r.coachId === coachId && r.parentId === memberId; })[0] || null;
+  }
+  // 실제 신청(enrollments)으로 연결된 학부모만 후기 작성 가능 (거절된 신청은 연결 아님)
+  function linkedToCoach(memberId, coachId) {
+    if (!memberId || !coachId) return false;
+    return (state.applications || []).some(function (a) { return a.coachId === coachId && a.memberId === memberId && a.status !== '거절'; });
+  }
+  function starsHTML(rating) {
+    var r = Math.round(Number(rating) || 0);
+    var h = '';
+    for (var i = 1; i <= 5; i++) h += '<span' + (i <= r ? '' : ' class="off"') + '>★</span>';
+    return '<span class="stars" aria-label="별점 5점 만점에 ' + r + '점">' + h + '</span>';
+  }
+  function coachRatingHTML(c) {
+    var st = reviewStats(c.id);
+    if (st.count > 0) return '★ ' + st.avg.toFixed(1) + ' <span class="muted">(후기 ' + st.count + ')</span>';
+    if (Number(c.rating) > 0 && Number(c.reviews) > 0) return '★ ' + Number(c.rating).toFixed(1) + ' <span class="muted">(후기 ' + Number(c.reviews) + ')</span>';
+    return '<span class="muted">아직 후기 없음</span>';
+  }
+  function meId() { return (CLOUD && cloud.profile) ? cloud.profile.id : (curMember() ? curMember().id : null); }
+  function localReviews() {
+    try { var raw = localStorage.getItem(REVIEWS_LS_KEY); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function saveLocalReviews(list) { try { localStorage.setItem(REVIEWS_LS_KEY, JSON.stringify(list || [])); } catch (e) { /* 저장 불가 시 무시 */ } }
+  function reviewsLocalOnly() { return !!(CLOUD && cloud.loaded && cloud.reviewsReady === false); }
+  function localFeedback() {
+    try { var raw = localStorage.getItem(FEEDBACK_LS_KEY); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  function saveLocalFeedback(list) { try { localStorage.setItem(FEEDBACK_LS_KEY, JSON.stringify(list || [])); } catch (e) { /* 저장 불가 시 무시 */ } }
+  function feedbackLocalOnly() { return !!(CLOUD && cloud.loaded && cloud.feedbackReady === false); }
+  function localOnlyNoteHTML() { return '<div class="rv-note rv-local">' + ic('info') + ' 지금은 이 기기에만 임시 저장돼요. 서버 후기 저장소가 준비되면 자동으로 서버에 연결돼요.</div>'; }
 
   /* ---------------- 2. 아이콘 ---------------- */
   var ICONS = {
@@ -718,7 +856,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       { id: 'ls2', applicationId: 'a5', coachId: 'c1', memberId: 'p2', athleteName: '정시우', date: nextDateForDay(3, t), time: '18:00', place: '탄벌초등학교 운동장', status: '확정', changeRequest: null },
       { id: 'ls3', applicationId: 'a7', coachId: 'c2', memberId: 'p8', athleteName: '김윤서', date: nextDateForDay(1, t), time: '17:00', place: '송정초등학교 체육관', status: '확정', changeRequest: null }
     ];
-    return { v: 2, coaches: coaches, members: members, applications: applications, memberships: memberships, schedules: schedules, session: null, lastPlayerId: 'p1', lastCoachId: 'c1' };
+    // 과목 확장: 기존 스포츠 선생님은 종목을 첫 과목으로, 교과·예체능 선생님 2명은 새로 추가
+    coaches.forEach(function (c) { if (!Array.isArray(c.subjects) || !c.subjects.length) c.subjects = [c.sport]; delete c.review; });
+    coaches.push(
+      { id: 'c7', name: '윤서준', sport: '수학', subjects: ['수학', '과학'], region: '경기 광주시 경안동', place: '경안 도서관 스터디룸', career: '8년 지도 · 중·고 수학·과학 전문', intro: '중·고등 수학·과학을 아이 눈높이에 맞춰 차근차근 설명해요. 서술형 풀이 과정과 오답 노트 정리를 같이 해요.', slots: ['평일 저녁 17-21', '토 오전 9-13'], slotMemo: '월·수·금 18:00~21:00 / 토 10:00~13:00', feeSingle: 40000, packageCount: 10, packagePrice: 360000, rating: 0, reviews: 0 },
+      { id: 'c8', name: '강미래', sport: '영어', subjects: ['영어', '음악·악기'], region: '경기 광주시 송정동', place: '송정 문화센터 연습실', career: '6년 지도 · 영어 회화·피아노 반주', intro: '초등 파닉스부터 중등 영어 회화까지 재미있게 지도해요. 피아노 반주와 동요 영어는 함께 배울 수 있어요.', slots: ['평일 오후 14-17', '토 오후 13-18'], slotMemo: '화·목 15:00~18:00 / 토 14:00~17:00', feeSingle: 35000, packageCount: 10, packagePrice: 300000, rating: 0, reviews: 0 }
+    );
+    var reviews = [
+      { id: 'rv1', coachId: 'c1', parentId: 'p1', rating: 5, content: '초보 아이도 재미있게 가르쳐요! 패스 연습을 매번 꼼꼼히 봐 주세요.', reply: '감사합니다! 다음 주에는 첫 터치 방향을 같이 연습해요.', createdAt: addDays(t, -10), updatedAt: addDays(t, -9) },
+      { id: 'rv2', coachId: 'c1', parentId: 'p2', rating: 5, content: '기본기부터 차근차근 가르쳐 주셔서 중학교 축구부 준비에 자신감이 붙었어요.', reply: '', createdAt: addDays(t, -20), updatedAt: addDays(t, -20) },
+      { id: 'rv3', coachId: 'c1', parentId: 'p3', rating: 4, content: '설명이 친절하고 아이가 수업을 늘 기다려요. 시간 맞추기만 조금 어렵더라고요.', reply: '', createdAt: addDays(t, -30), updatedAt: addDays(t, -30) },
+      { id: 'rv4', coachId: 'c2', parentId: 'p8', rating: 5, content: '설명이 정말 꼼꼼해요. 풋워크를 하나씩 잡아 주세요.', reply: '좋게 봐 주셔서 감사합니다! 다음 레슨도 풋워크 이어서 해요.', createdAt: addDays(t, -8), updatedAt: addDays(t, -7) },
+      { id: 'rv5', coachId: 'c3', parentId: 'p5', rating: 5, content: '아이가 슛 자신감이 생겼어요.', reply: '', createdAt: addDays(t, -14), updatedAt: addDays(t, -14) },
+      { id: 'rv6', coachId: 'c4', parentId: 'p6', rating: 5, content: '물을 무서워하던 아이가 이제 잘해요.', reply: '물과 친해지는 데 시간이 걸려도 꾸준히 하면 돼요!', createdAt: addDays(t, -6), updatedAt: addDays(t, -5) },
+      { id: 'rv7', coachId: 'c5', parentId: 'p7', rating: 4, content: '자세 교정을 세심하게 해 줘요.', reply: '', createdAt: addDays(t, -18), updatedAt: addDays(t, -18) },
+      { id: 'rv8', coachId: 'c7', parentId: 'p3', rating: 5, content: '수학 서술형 풀이 과정을 꼼꼼히 잡아 주셔서 중간고사 점수가 많이 올랐어요.', reply: '오답 노트 정리를 꾸준히 해서 생긴 결과예요!', createdAt: addDays(t, -5), updatedAt: addDays(t, -4) },
+      { id: 'rv9', coachId: 'c7', parentId: 'p4', rating: 4, content: '과학까지 같이 봐 주셔서 편해요. 과제 양이 조금 많다는 얘기도 있어요.', reply: '', createdAt: addDays(t, -12), updatedAt: addDays(t, -12) }
+    ];
+    return { v: 2, coaches: coaches, members: members, applications: applications, memberships: memberships, schedules: schedules, reviews: reviews, session: null, lastPlayerId: 'p1', lastCoachId: 'c1' };
   }
 
   /* ---------------- 4. 상태·저장 ---------------- */
@@ -728,7 +883,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       var raw = localStorage.getItem(LS_KEY);
       if (raw) {
         var s = JSON.parse(raw);
-        if (s && s.v === 2 && Array.isArray(s.coaches) && Array.isArray(s.members)) return s;
+        if (s && s.v === 2 && Array.isArray(s.coaches) && Array.isArray(s.members)) { if (!Array.isArray(s.reviews)) s.reviews = []; return s; }
       }
     } catch (e) { /* ignore */ }
     return buildSeed();
@@ -736,7 +891,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 시 메모리 유지 */ } }
 
   function emptyCloudState() {
-    return { v: 2, coaches: [], members: [], applications: [], memberships: [], schedules: [], session: null, lastPlayerId: null, lastCoachId: null };
+    return { v: 2, coaches: [], members: [], applications: [], memberships: [], schedules: [], reviews: [], session: null, lastPlayerId: null, lastCoachId: null };
   }
   state = CLOUD ? emptyCloudState() : loadState();
   var ui = {
@@ -915,7 +1070,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       return '<header class="app-header">' +
         '<div class="hdr-left"><div class="avatar av-' + sportKey(c.sport) + '">' + esc((c.name || '?').slice(0, 1)) + '</div>' +
         '<div><div class="hdr-kicker">선생님 모드</div><div class="hdr-name">' + esc(c.name) + ' 선생님</div></div></div>' +
-        '<span class="hdr-pill">' + esc(c.sport) + '</span></header>';
+        '<span class="hdr-pill">' + esc(coachSubjects(c).join(' · ')) + '</span></header>';
     }
     var m = curMember();
     return '<header class="app-header">' +
@@ -929,10 +1084,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       var cid = state.session.coachId;
       var pending = state.applications.filter(function (a) { return a.coachId === cid && a.status === '대기'; }).length;
       var renew = state.memberships.filter(function (m) { return m.coachId === cid && showRenew(m); }).length;
+      var noReply = state.reviews.filter(function (r) { return r.coachId === cid && !r.reply; }).length;
       var items = [
         ['home', '홈', 'home', pending],
         ['schedule', '일정', 'calendar', 0],
         ['members', '회원', 'users', renew],
+        ['reviews', '후기', 'quote', noReply],
         ['profile', '프로필', 'user', 0]
       ];
       return '<nav class="nav" aria-label="선생님 메뉴">' + items.map(function (it) {
@@ -1117,14 +1274,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function coachProfileHTML() {
     var c = curCoach();
     var regions = REGIONS.indexOf(c.region) >= 0 ? REGIONS.slice() : [c.region].concat(REGIONS);
-    var sports = SPORTS.indexOf(c.sport) >= 0 ? SPORTS.slice() : [c.sport].concat(SPORTS);
-    return '<div class="page-title"><h2>내 프로필</h2><p>학부모님이 보는 소개·비용·가능 시간을 편집하세요. 저장 즉시 선수·학부모 화면에 반영돼요.</p></div>' +
+    var mySubs = coachSubjects(c);
+    var allSubs = SUBJECTS.slice();
+    mySubs.forEach(function (s) { if (allSubs.indexOf(s) < 0) allSubs.push(s); });
+    return '<div class="page-title"><h2>내 프로필</h2><p>학부모님이 보는 과목·소개·비용·가능 시간을 편집하세요. 저장 즉시 선수·학부모 화면에 반영돼요.</p></div>' +
       '<form id="profileForm" class="card form-card" onsubmit="return false">' +
         '<label class="field"><span>이름</span><input id="pName" class="input" value="' + esc(c.name) + '" maxlength="20"></label>' +
-        '<div class="field-2">' +
-          '<label class="field"><span>종목</span><select id="pSport" class="input select">' + sports.map(function (s) { return '<option ' + (s === c.sport ? 'selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
-          '<label class="field"><span>지역</span><select id="pRegion" class="input select">' + regions.map(function (r) { return '<option ' + (r === c.region ? 'selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></label>' +
+        '<div class="field"><span>과목 · 분야 <em>최대 3개 선택 · 직접 입력 가능</em></span>' +
+          '<div class="subj-grid" id="pSubjects">' + allSubs.map(function (s) {
+            return '<button type="button" class="subj-chip' + (mySubs.indexOf(s) >= 0 ? ' on' : '') + (SUBJECTS.indexOf(s) < 0 ? ' subj-custom' : '') + '" data-act="toggleSubj" data-subj="' + esc(s) + '">' + esc(s) + '</button>';
+          }).join('') + '</div>' +
+          '<div class="subj-custom-row"><input id="pSubjectCustom" class="input input-sm" maxlength="12" placeholder="기타(직접 입력) 예: 논술, 바이올린" aria-label="과목 직접 입력">' +
+            '<button type="button" class="btn btn-soft btn-sm" data-act="addCustomSubj">' + ic('plus') + ' 추가</button></div>' +
+          '<div class="apply-help" id="pSubjectHint">선택한 과목이 선생님 카드에 태그로 표시돼요 (최대 3개).</div>' +
         '</div>' +
+        '<label class="field"><span>지역</span><select id="pRegion" class="input select">' + regions.map(function (r) { return '<option ' + (r === c.region ? 'selected' : '') + '>' + esc(r) + '</option>'; }).join('') + '</select></label>' +
         '<label class="field"><span>경력</span><input id="pCareer" class="input" value="' + esc(c.career) + '" maxlength="40" placeholder="예: 9년 지도 · 전 K3리그 미드필더"></label>' +
         '<label class="field"><span>자기소개</span><textarea id="pIntro" class="input textarea" rows="3" maxlength="220">' + esc(c.intro) + '</textarea></label>' +
         '<label class="field"><span>레슨 장소</span><input id="pPlace" class="input" value="' + esc(c.place || '') + '" maxlength="30" placeholder="예: 탄벌초등학교 운동장"></label>' +
@@ -1142,19 +1306,95 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       accountMenuHTML();
   }
 
+  /* ---------------- 9-b. 후기 UI (선생님·학부모 공통) ---------------- */
+  function reviewItemHTML(r, mode) {
+    var mine = mode === 'player' && r.parentId === meId();
+    var who = mine ? '내 후기' : '학부모 후기';
+    return '<div class="rv-item" data-review="' + esc(r.id) + '">' +
+      '<div class="rv-top"><span class="rv-who">' + who + '</span>' + starsHTML(r.rating) +
+        '<span class="rv-score">' + Number(r.rating || 0).toFixed(1) + '</span>' +
+        '<span class="rv-date">' + (r.createdAt ? fmtDot(r.createdAt) : '') + '</span></div>' +
+      '<div class="rv-text">' + esc(r.content) + '</div>' +
+      (r.reply ? '<div class="rv-reply"><b>' + ic('quote') + ' 선생님 답글</b>' + esc(r.reply) + '</div>' : '') +
+      (mode === 'coach' ? '<div class="rv-actions"><button class="btn btn-soft btn-sm" data-act="openReply" data-id="' + esc(r.id) + '">' + ic('chat') + ' ' + (r.reply ? '답글 수정' : '답글 달기') + '</button></div>' : '') +
+      (mine ? '<div class="rv-actions"><button class="btn btn-soft btn-sm" data-act="editReview" data-id="' + esc(r.id) + '">' + ic('edit') + ' 수정</button>' +
+        '<button class="btn btn-ghost btn-sm" data-act="askDeleteReview" data-id="' + esc(r.id) + '">' + ic('x') + ' 삭제</button></div>' : '') +
+    '</div>';
+  }
+
+  function reviewSummaryInnerHTML(c) {
+    var st = reviewStats(c.id);
+    if (st.count > 0) {
+      return '<div class="rv-head"><div class="rv-avg"><div class="rv-avg-n">' + st.avg.toFixed(1) + '</div>' +
+        '<div class="rv-avg-s">' + starsHTML(st.avg) + '<span>후기 ' + st.count + '개 · 별점 5점 만점</span></div></div></div>';
+    }
+    if (Number(c.rating) > 0 && Number(c.reviews) > 0) {
+      return '<div class="rv-head"><div class="rv-avg"><div class="rv-avg-n">' + Number(c.rating).toFixed(1) + '</div>' +
+        '<div class="rv-avg-s">' + starsHTML(c.rating) + '<span>후기 ' + Number(c.reviews) + '개 · 별점 5점 만점</span></div></div></div>';
+    }
+    return '<div class="rv-empty">아직 후기가 없어요.<br>레슨을 연결한 학부모님이 첫 후기를 남기면 여기에 보여요.</div>';
+  }
+
+  function coachReviewsHTML() {
+    var c = curCoach();
+    var list = reviewsOf(c.id);
+    return '<div class="page-title"><h2>받은 후기</h2><p>학부모님이 남긴 별점과 한 줄 후기를 확인하고 답글을 달아 보세요. 답글은 학부모 화면에도 함께 보여요.</p></div>' +
+      '<div class="card rv-card">' + reviewSummaryInnerHTML(c) + '</div>' +
+      (list.length
+        ? '<div class="sec-head"><h3>후기 목록</h3><span class="sec-sub">' + list.length + '개</span></div><div class="list">' +
+          list.map(function (r) { return '<article class="card rv-card">' + reviewItemHTML(r, 'coach') + '</article>'; }).join('') + '</div>'
+        : '<div class="rv-empty" style="margin-top:10px">아직 도착한 후기가 없어요.<br>레슨을 연결한 학부모님이 후기를 남기면 여기에 표시돼요.</div>') +
+      (reviewsLocalOnly() ? localOnlyNoteHTML() : '');
+  }
+
+  function reviewSectionHTML(coachId, mode) {
+    var c = coachById(coachId); if (!c) return '';
+    var list = reviewsOf(coachId);
+    var st = reviewStats(coachId);
+    var m = curMember();
+    var own = m ? myReviewFor(coachId, m.id) : null;
+    var eligible = !!(m && linkedToCoach(m.id, coachId));
+    var html = '<div class="sec-head"><h3>학부모 후기</h3><span class="sec-sub">' + (st.count ? '평균 ' + st.avg.toFixed(1) + '점 · 후기 ' + st.count + '개' : '아직 0개') + '</span></div>' +
+      '<div class="card rv-card">' + reviewSummaryInnerHTML(c);
+    if (eligible) {
+      if (own) {
+        html += '<div class="rv-note">' + ic('check') + ' 이 선생님께 후기를 남겼어요. 아래에서 수정하거나 삭제할 수 있어요.</div>' +
+          '<div class="rv-mine">' + reviewItemHTML(own, 'player') + '</div>';
+      } else {
+        html += '<button class="btn btn-emerald btn-lg btn-block" data-act="openReview" data-id="' + esc(c.id) + '">' + ic('quote') + ' 후기 작성하기</button>';
+      }
+    } else if (mode !== 'mine') {
+      html += '<div class="rv-note">' + ic('shield') + ' 레슨을 신청·연결한 학부모님만 후기를 남길 수 있어요.</div>';
+    }
+    var others = list.filter(function (r) { return !own || r.id !== own.id; });
+    if (mode !== 'mine' && others.length) html += '<div class="rv-list">' + others.map(function (r) { return reviewItemHTML(r, 'other'); }).join('') + '</div>';
+    html += '</div>';
+    if (reviewsLocalOnly()) html += localOnlyNoteHTML();
+    return html;
+  }
+
+  function feedbackMenuHTML() {
+    return '<div class="sec-head"><h3>도움 · 제보</h3><span class="sec-sub">불편한 점을 알려 주세요</span></div>' +
+      '<div class="card menu-card">' +
+        '<button class="menu-item" data-act="openFeedback">💬 건의 · 오류 제보 ' + ic('chevR') + '</button>' +
+      '</div>';
+  }
+
   function accountMenuHTML() {
     if (CLOUD) {
       return '<div class="sec-head"><h3>계정</h3><span class="sec-sub">' + esc((cloud.user && cloud.user.email) || '') + '</span></div>' +
         '<div class="card menu-card">' +
         '<button class="menu-item" data-act="logout">' + ic('logout') + ' 로그아웃 ' + ic('chevR') + '</button>' +
-        '</div>';
+        '</div>' +
+        feedbackMenuHTML();
     }
     return '<div class="sec-head"><h3>계정 · 데모 설정</h3></div>' +
       '<div class="card menu-card">' +
         '<button class="menu-item" data-act="switchDemo">' + ic('users') + ' 다른 데모 계정으로 전환 ' + ic('chevR') + '</button>' +
         '<button class="menu-item" data-act="logout">' + ic('logout') + ' 로그아웃 · 역할 바꾸기 ' + ic('chevR') + '</button>' +
         '<button class="menu-item danger" data-act="resetDemo">' + ic('refresh') + ' 데모 데이터 초기화 ' + ic('chevR') + '</button>' +
-      '</div>';
+      '</div>' +
+      feedbackMenuHTML();
   }
 
   /* ---------------- 10. 선수·학부모 화면 ---------------- */
@@ -1163,9 +1403,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var linked = m.coachId === c.id;
     return '<article class="card coach-mini">' +
       '<div class="cm-main"><div class="avatar av-lg av-' + sportKey(c.sport) + '">' + esc(c.name.slice(0, 1)) + '</div>' +
-        '<div style="flex:1;min-width:0"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="cc-name">' + esc(c.name) + ' ' + subjectTagsHTML(c) + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
         '<div class="cc-sub">' + esc(c.region) + ' · ' + esc(c.career) + '</div>' +
-        '<div class="cc-rating">★ ' + esc(c.rating != null ? c.rating : '-') + ' <span class="muted">(후기 ' + esc(c.reviews || 0) + ')</span></div></div></div>' +
+        '<div class="cc-rating">' + coachRatingHTML(c) + '</div></div></div>' +
       '<div class="cm-fee-row"><span>1회 <b>' + money(c.feeSingle) + '</b></span><span>' + c.packageCount + '회권 <b>' + money(c.packagePrice) + '</b></span>' +
         '<button class="link-btn" data-act="openCoachDetail" data-id="' + c.id + '">프로필 전체 보기 →</button></div>' +
     '</article>';
@@ -1174,16 +1414,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function coachProfileCardHTML(c, linked) {
     return '<article class="card coach-card">' +
       '<div class="cc-top"><div class="avatar av-lg av-' + sportKey(c.sport) + '">' + esc(c.name.slice(0, 1)) + '</div>' +
-        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
+        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' ' + subjectTagsHTML(c) + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
           '<div class="cc-sub">' + esc(c.region) + ' · ' + esc(c.career) + '</div>' +
-          '<div class="cc-rating">★ ' + esc(c.rating != null ? c.rating : '-') + ' <span class="muted">(후기 ' + esc(c.reviews || 0) + ')</span></div></div></div>' +
+          '<div class="cc-rating">' + coachRatingHTML(c) + '</div></div></div>' +
       '<p class="cc-intro">' + esc(c.intro || '') + '</p>' +
       '<div><div class="cc-slots">' + (c.slots || []).map(function (s) { return '<span class="cc-slot">' + esc(s) + '</span>'; }).join('') + '</div>' +
         (c.slotMemo ? '<div class="cc-slot-memo">' + esc(c.slotMemo) + '</div>' : '') + '</div>' +
       '<div class="cc-fee"><div><span>1회 레슨</span><b>' + money(c.feeSingle) + '</b></div>' +
         '<div><span>' + c.packageCount + '회 패키지</span><b>' + money(c.packagePrice) + '</b><span>회당 ' + money(Math.round(c.packagePrice / Math.max(1, c.packageCount))) + '</span></div></div>' +
       (c.place ? '<div class="cc-sub" style="display:flex;align-items:center;gap:4px">' + ic('info') + ' 레슨 장소 · ' + esc(c.place) + '</div>' : '') +
-      (c.review ? '<div class="cc-review">' + ic('quote') + '<span>' + esc(c.review) + '</span></div>' : '') +
     '</article>';
   }
 
@@ -1227,6 +1466,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     return '' +
       (ui.inviteBanner === c.id ? '<div class="invite-banner">' + ic('link') + ' 초대 링크로 연결된 선생님이에요</div>' : '') +
       coachMiniHTML(c) +
+      (linkedToCoach(m.id, c.id) || myReviewFor(c.id, m.id) ? reviewSectionHTML(c.id, 'mine') : '') +
       (childCount > 1 ? '<div class="sec-head"><h3>자녀별 레슨 현황</h3><span class="sec-sub">' + childCount + '명</span></div>' : '') +
       pendingApps.map(pendingCardHTML).join('') +
       rejectedApps.map(function (rejectedApp) {
@@ -1285,9 +1525,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var linked = m.coachId === c.id;
     return '<article class="card coach-card" data-act="openCoachDetail" data-id="' + c.id + '" style="cursor:pointer">' +
       '<div class="cc-top"><div class="avatar av-lg av-' + sportKey(c.sport) + '">' + esc(c.name.slice(0, 1)) + '</div>' +
-        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' <span class="tag-sport">' + esc(c.sport) + '</span>' + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
+        '<div class="cc-title"><div class="cc-name">' + esc(c.name) + ' ' + subjectTagsHTML(c) + (linked ? ' <span class="badge b-ok sm">내 선생님</span>' : '') + '</div>' +
           '<div class="cc-sub">' + esc(c.region) + '</div>' +
-          '<div class="cc-rating">★ ' + esc(c.rating != null ? c.rating : '-') + ' <span class="muted">(후기 ' + esc(c.reviews || 0) + ') · ' + esc(c.career) + '</span></div></div></div>' +
+          '<div class="cc-rating">' + coachRatingHTML(c) + ' <span class="muted">· ' + esc(c.career) + '</span></div></div></div>' +
       '<p class="cc-intro">' + esc(c.intro || '') + '</p>' +
       '<div class="cc-slots">' + (c.slots || []).slice(0, 3).map(function (s) { return '<span class="cc-slot">' + esc(s) + '</span>'; }).join('') + '</div>' +
       '<div class="cc-fee"><div><span>1회 레슨</span><b>' + money(c.feeSingle) + '</b></div><div><span>' + c.packageCount + '회 패키지</span><b>' + money(c.packagePrice) + '</b></div></div>' +
@@ -1299,18 +1539,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     if (ui.detailCoachId) return coachDetailHTML(ui.detailCoachId);
     var fs = ui.filters.sport, fr = ui.filters.region;
     var list = state.coaches.filter(function (c) {
-      return (fs === '전체' || c.sport === fs) && (fr === '전체' || c.region === fr);
+      var subs = coachSubjects(c);
+      return (fs === '전체' || subs.indexOf(fs) >= 0) && (fr === '전체' || c.region === fr);
     });
+    var allSubs = SUBJECTS.slice();
+    state.coaches.forEach(function (c) { coachSubjects(c).forEach(function (s) { if (allSubs.indexOf(s) < 0) allSubs.push(s); }); });
     var regionOpts = ['전체'].concat(REGIONS);
     if (fr !== '전체' && regionOpts.indexOf(fr) < 0) regionOpts.push(fr);
-    return '<div class="find-head"><h2>내 주변 선생님 찾기</h2><p>종목과 지역으로 골라 체험·레슨을 신청해 보세요. 선생님이 늘어나면 이 목록에서 바로 찾을 수 있어요.</p></div>' +
-      '<div class="chip-row" role="tablist">' + ['전체'].concat(SPORTS).map(function (s) {
+    return '<div class="find-head"><h2>내 주변 선생님 찾기</h2><p>과목과 지역으로 골라 체험·레슨을 신청해 보세요. 스포츠·교과·예체능 선생님을 이 목록에서 바로 찾을 수 있어요.</p></div>' +
+      '<div class="chip-row" role="tablist" aria-label="과목 필터">' + ['전체'].concat(allSubs).map(function (s) {
         return '<button class="fchip ' + (fs === s ? 'on' : '') + '" data-act="setSport" data-v="' + esc(s) + '">' + esc(s) + '</button>';
       }).join('') + '</div>' +
       '<div class="filter-row"><select class="input select" id="regionSel" data-change="region" aria-label="지역 필터">' +
         regionOpts.map(function (r) { return '<option value="' + esc(r) + '" ' + (fr === r ? 'selected' : '') + '>' + (r === '전체' ? '지역: 전체' : esc(r)) + '</option>'; }).join('') +
       '</select><span class="res-count">선생님 <b>' + list.length + '</b>명</span></div>' +
-      '<div class="list">' + (list.map(coachListCardHTML).join('') || emptyBox('조건에 맞는 선생님이 없어요.<br>종목이나 지역 필터를 바꿔 보세요.')) + '</div>';
+      '<div class="list">' + (list.map(coachListCardHTML).join('') || emptyBox('조건에 맞는 선생님이 없어요.<br>과목이나 지역 필터를 바꿔 보세요.')) + '</div>';
   }
 
   function coachDetailHTML(id) {
@@ -1320,6 +1563,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var linked = m.coachId === c.id;
     return '<button class="back-btn" data-act="backToList">' + ic('arrowL') + ' 선생님 목록으로</button>' +
       coachProfileCardHTML(c, linked) +
+      reviewSectionHTML(c.id, 'detail') +
       '<div class="cta-row"><button class="btn btn-emerald btn-lg btn-block" data-act="openApply" data-id="' + c.id + '">체험·레슨 신청하기</button></div>' +
       '<div class="who-note">' + ic('shield') + ' 신청서 작성 시 개인정보 수집·이용 동의와 만 14세 미만 법정대리인 동의를 받아요.</div>';
   }
@@ -1342,7 +1586,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div class="applicant"><div class="avatar av-lg av-player">' + esc(m.name.slice(0, 1)) + '</div>' +
           '<div><div class="app-name">' + esc(m.name) + ' <span class="muted">· ' + esc(m.grade) + '</span></div>' +
           '<div class="app-sub">학부모(보호자) ' + esc(m.parent || '-') + '</div></div></div>' +
-        '<div class="kv"><span>연결된 선생님</span><b>' + (c ? esc(c.name) + ' 선생님 · ' + esc(c.sport) : '아직 없음') + '</b></div>' +
+        '<div class="kv"><span>연결된 선생님</span><b>' + (c ? esc(c.name) + ' 선생님 · ' + esc(coachSubjects(c).join(' · ')) : '아직 없음') + '</b></div>' +
         '<div class="kv"><span>신청 내역</span><b>' + apps.length + '건</b></div>' +
       '</div>' +
       '<div class="sec-head"><h3>선수 프로필</h3><span class="sec-sub">신청서에 저장된 내용</span></div>' +
@@ -1370,7 +1614,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       var list = state.coaches.map(function (c) {
         return '<button class="acct-row" data-act="loginCoach" data-id="' + c.id + '">' +
           '<div class="avatar av-' + sportKey(c.sport) + '">' + esc(c.name.slice(0, 1)) + '</div>' +
-          '<div class="acct-info"><div class="acct-name">' + esc(c.name) + ' <span class="muted" style="font-weight:600">· ' + esc(c.sport) + '</span></div>' +
+          '<div class="acct-info"><div class="acct-name">' + esc(c.name) + ' <span class="muted" style="font-weight:600">· ' + esc(coachSubjects(c).join(' · ')) + '</span></div>' +
           '<div class="acct-sub">' + esc(c.region) + ' · ' + esc(c.career) + '</div></div><span class="acct-go">시작 →</span></button>';
       }).join('');
       openModal('<div class="sheet-handle"></div><h3 class="sheet-title">선생님으로 시작</h3>' +
@@ -1405,7 +1649,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       '<div class="form-body">' +
         '<label class="field"><span>이름 <em>필수</em></span><input id="suName" class="input" maxlength="20" placeholder="예: 홍길동"></label>' +
         '<div class="field-2">' +
-          '<label class="field"><span>종목</span><select id="suSport" class="input select">' + SPORTS.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label>' +
+          '<label class="field"><span>과목·분야</span><select id="suSport" class="input select">' + SUBJECTS.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
           '<label class="field"><span>지역</span><select id="suRegion" class="input select">' + REGIONS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select></label>' +
         '</div>' +
         '<label class="field"><span>경력 <em>필수</em></span><input id="suCareer" class="input" maxlength="40" placeholder="예: 5년 지도 · 초등 축구 클럽 선생님"></label>' +
@@ -1456,7 +1700,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       }
     }
     var html = '<div class="sheet-handle"></div>' +
-      '<div class="modal-head"><div><h3 class="sheet-title">체험·레슨 신청</h3><p class="sheet-sub">' + esc(c.name) + ' 선생님 · ' + esc(c.sport) + ' · ' + esc(c.region) + '</p></div>' +
+      '<div class="modal-head"><div><h3 class="sheet-title">체험·레슨 신청</h3><p class="sheet-sub">' + esc(c.name) + ' 선생님 · ' + esc(coachSubjects(c).join(' · ')) + ' · ' + esc(c.region) + '</p></div>' +
       '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
       '<div class="form-body">' +
         '<div class="field"><span>레슨 유형</span>' +
@@ -1689,6 +1933,283 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     });
   }
 
+  /* ---------------- 11-a. 과목 선택 · 후기 모달 ---------------- */
+  function toggleSubjectChip(chip) {
+    var box = $('#pSubjects'); if (!box || !chip) return;
+    if (chip.classList.contains('on')) {
+      if (chip.classList.contains('subj-custom')) { if (chip.parentNode) chip.parentNode.removeChild(chip); }
+      else chip.classList.remove('on');
+      return;
+    }
+    if ($all('.subj-chip.on', box).length >= MAX_SUBJECTS) { showToast('과목은 최대 ' + MAX_SUBJECTS + '개까지 선택할 수 있어요.'); return; }
+    chip.classList.add('on');
+  }
+  function addCustomSubject() {
+    var inp = $('#pSubjectCustom'), box = $('#pSubjects'); if (!inp || !box) return;
+    var val = cleanSubject(inp.value);
+    if (!val) { showToast('추가할 과목 이름을 입력해 주세요.'); inp.focus(); return; }
+    var existing = $all('.subj-chip', box).filter(function (el) { return el.getAttribute('data-subj') === val; })[0];
+    if (existing) {
+      if (!existing.classList.contains('on') && $all('.subj-chip.on', box).length >= MAX_SUBJECTS) { showToast('과목은 최대 ' + MAX_SUBJECTS + '개까지 선택할 수 있어요.'); return; }
+      existing.classList.add('on');
+    } else {
+      if ($all('.subj-chip.on', box).length >= MAX_SUBJECTS) { showToast('과목은 최대 ' + MAX_SUBJECTS + '개까지 선택할 수 있어요.'); return; }
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'subj-chip subj-custom on'; b.setAttribute('data-act', 'toggleSubj'); b.setAttribute('data-subj', val); b.textContent = val;
+      box.appendChild(b);
+    }
+    inp.value = '';
+  }
+
+  function openReviewModal(coachId) {
+    var c = coachById(coachId); if (!c) return;
+    var m = curMember(); if (!m) return;
+    if (!linkedToCoach(m.id, coachId)) { showToast('레슨을 신청·연결한 학부모님만 후기를 남길 수 있어요.'); return; }
+    var own = myReviewFor(coachId, m.id);
+    var rating = own ? (Number(own.rating) || 5) : 5;
+    openModal('<div class="sheet-handle"></div>' +
+      '<div class="modal-head"><div><h3 class="sheet-title">' + (own ? '후기 수정' : '후기 작성') + '</h3><p class="sheet-sub">' + esc(c.name) + ' 선생님 · ' + esc(coachSubjects(c).join(' · ')) + '</p></div>' +
+      '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
+      '<div class="form-body">' +
+        '<div class="field"><span>별점 <em>1~5점</em></span>' +
+          '<div class="star-pick" id="rvStars" role="radiogroup" aria-label="별점">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="star-btn" data-star="' + n + '" aria-label="' + n + '점">★</button>'; }).join('') + '</div>' +
+          '<div class="apply-help" id="rvStarHelp"></div>' +
+        '</div>' +
+        '<label class="field"><span>한 줄 후기 <em>최대 200자</em></span><textarea id="rvContent" class="input textarea" rows="3" maxlength="200" placeholder="예: 아이가 기초부터 재미있게 배웠어요!">' + esc(own ? own.content : '') + '</textarea></label>' +
+        '<div class="apply-help" id="rvCount"></div>' +
+        '<div class="apply-help" id="rvHelp"></div>' +
+        '<button type="button" class="btn btn-emerald btn-lg btn-block" id="rvSave">' + (own ? '후기 수정 저장' : '후기 등록하기') + '</button>' +
+      '</div>');
+    var sheet = $('#modalRoot .sheet');
+    var q = function (s) { return sheet.querySelector(s); };
+    var starBtns = $all('.star-btn', sheet);
+    function refreshStars() {
+      starBtns.forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-star')) <= rating); });
+      q('#rvStarHelp').textContent = '선택: ' + rating + '점 (별 ' + rating + '개)';
+    }
+    function validate() {
+      var txt = q('#rvContent').value.trim();
+      q('#rvCount').textContent = txt.length + ' / 200자';
+      var ok = rating >= 1 && rating <= 5 && txt.length > 0 && txt.length <= MAX_REVIEW_LEN;
+      q('#rvSave').disabled = !ok;
+      var h = q('#rvHelp');
+      h.textContent = ok ? '준비됐어요. 저장하면 선생님 카드에 바로 반영돼요.' : (!txt.length ? '한 줄 후기를 입력해 주세요.' : '후기는 200자까지 입력할 수 있어요.');
+      h.classList.toggle('ok', ok);
+    }
+    starBtns.forEach(function (b) { b.addEventListener('click', function () { rating = Number(b.getAttribute('data-star')); refreshStars(); validate(); }); });
+    q('#rvContent').addEventListener('input', validate);
+    q('#rvSave').addEventListener('click', function () {
+      if (q('#rvSave').disabled) return;
+      var btn = q('#rvSave'); btn.disabled = true; btn.textContent = '저장 중...';
+      saveReview(coachId, rating, q('#rvContent').value.trim(), own, function () { btn.disabled = false; btn.textContent = own ? '후기 수정 저장' : '후기 등록하기'; });
+    });
+    refreshStars(); validate();
+  }
+
+  function saveReview(coachId, rating, content, existing, done) {
+    content = String(content || '').replace(/\s+/g, ' ').trim().slice(0, MAX_REVIEW_LEN);
+    rating = Math.max(1, Math.min(5, Number(rating) || 5));
+    if (!content) { showToast('한 줄 후기를 입력해 주세요.'); if (done) done(false); return; }
+    var me = meId();
+    function finish(ok, msg) { if (msg) showToast(msg); if (ok) closeModal(); if (done) done(ok); }
+    if (CLOUD && cloud.profile) {
+      if (cloud.reviewsReady) {
+        var q = existing
+          ? db.from('teacher_reviews').update({ rating: rating, content: content }).eq('id', existing.id).eq('parent_id', cloud.profile.id)
+          : db.from('teacher_reviews').insert({ coach_id: coachId, parent_id: cloud.profile.id, rating: rating, content: content });
+        q.then(function (r) {
+          if (r && r.error) { finish(false, '후기 저장 실패: ' + (r.error.message || r.error)); return; }
+          finish(true, existing ? '후기를 수정했어요.' : '후기를 등록했어요! 선생님 화면에도 바로 보여요.');
+          cloudLoad();
+        });
+        return;
+      }
+      // 서버 후기 테이블 준비 전: 이 기기에만 임시 저장
+      var list = localReviews();
+      if (existing) {
+        var row = list.filter(function (x) { return x.id === existing.id; })[0];
+        if (row) { row.rating = rating; row.content = content; }
+        else list.push({ id: existing.id, coachId: coachId, parentId: cloud.profile.id, rating: rating, content: content, reply: existing.reply || '', createdAt: existing.createdAt || todayISO() });
+      } else {
+        list.push({ id: uid('rv'), coachId: coachId, parentId: cloud.profile.id, rating: rating, content: content, reply: '', createdAt: todayISO() });
+      }
+      saveLocalReviews(list);
+      finish(true, existing ? '후기를 수정했어요. (이 기기에 임시 저장)' : '후기를 등록했어요! (이 기기에 임시 저장)');
+      cloudLoad();
+      return;
+    }
+    state.reviews = state.reviews || [];
+    if (existing) {
+      var cur = reviewById(existing.id);
+      if (cur) { cur.rating = rating; cur.content = content; cur.updatedAt = todayISO(); }
+    } else {
+      state.reviews.push({ id: uid('rv'), coachId: coachId, parentId: me, rating: rating, content: content, reply: '', createdAt: todayISO(), updatedAt: todayISO() });
+    }
+    save(); finish(true, existing ? '후기를 수정했어요.' : '후기를 등록했어요!'); render();
+  }
+
+  function openReplyModal(reviewId) {
+    var r = reviewById(reviewId); if (!r) return;
+    var coach = curCoach();
+    if (!coach || coach.id !== r.coachId) { showToast('내가 받은 후기에만 답글을 달 수 있어요.'); return; }
+    openModal('<div class="sheet-handle"></div>' +
+      '<div class="modal-head"><div><h3 class="sheet-title">' + (r.reply ? '답글 수정' : '답글 달기') + '</h3><p class="sheet-sub">' + starsHTML(r.rating) + ' “' + esc(r.content.slice(0, 48)) + (r.content.length > 48 ? '…' : '') + '”</p></div>' +
+      '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
+      '<div class="form-body">' +
+        '<label class="field"><span>선생님 답글 <em>최대 200자</em></span><textarea id="rpText" class="input textarea" rows="3" maxlength="200" placeholder="예: 감사합니다! 다음 주에는 패스 연습을 같이 해요.">' + esc(r.reply || '') + '</textarea></label>' +
+        '<div class="apply-help" id="rpCount"></div>' +
+        '<div class="apply-help" id="rpHelp"></div>' +
+        '<button type="button" class="btn btn-emerald btn-lg btn-block" id="rpSave">답글 저장</button>' +
+      '</div>');
+    var sheet = $('#modalRoot .sheet');
+    var q = function (s) { return sheet.querySelector(s); };
+    function validate() {
+      var txt = q('#rpText').value.trim();
+      q('#rpCount').textContent = txt.length + ' / 200자';
+      var ok = txt.length >= 1 && txt.length <= MAX_REVIEW_LEN;
+      q('#rpSave').disabled = !ok;
+      var h = q('#rpHelp');
+      h.textContent = ok ? '답글은 학부모 화면의 후기 아래에 함께 보여요.' : '답글 내용을 입력해 주세요.';
+      h.classList.toggle('ok', ok);
+    }
+    q('#rpText').addEventListener('input', validate);
+    q('#rpSave').addEventListener('click', function () {
+      if (q('#rpSave').disabled) return;
+      var btn = q('#rpSave'); btn.disabled = true; btn.textContent = '저장 중...';
+      saveReply(r.id, q('#rpText').value.trim(), function () { btn.disabled = false; btn.textContent = '답글 저장'; });
+    });
+    validate();
+  }
+
+  function saveReply(reviewId, reply, done) {
+    reply = String(reply || '').replace(/\s+/g, ' ').trim().slice(0, MAX_REVIEW_LEN);
+    if (!reply) { showToast('답글 내용을 입력해 주세요.'); if (done) done(false); return; }
+    function finish(ok, msg) { if (msg) showToast(msg); if (ok) closeModal(); if (done) done(ok); }
+    if (CLOUD && cloud.profile) {
+      if (cloud.reviewsReady) {
+        db.from('teacher_reviews').update({ reply: reply }).eq('id', reviewId).eq('coach_id', cloud.profile.id).then(function (r) {
+          if (r && r.error) { finish(false, '답글 저장 실패: ' + (r.error.message || r.error)); return; }
+          finish(true, '답글을 저장했어요. 학부모 화면에도 함께 보여요.');
+          cloudLoad();
+        });
+        return;
+      }
+      var list = localReviews();
+      var row = list.filter(function (x) { return x.id === reviewId; })[0];
+      if (row) { row.reply = reply; saveLocalReviews(list); }
+      finish(true, '답글을 저장했어요. (이 기기에 임시 저장)');
+      cloudLoad();
+      return;
+    }
+    var r = reviewById(reviewId);
+    if (r) { r.reply = reply; r.updatedAt = todayISO(); }
+    save(); finish(true, '답글을 저장했어요. 학부모 화면에도 함께 보여요.'); render();
+  }
+
+  function openDeleteReviewModal(reviewId) {
+    var r = reviewById(reviewId); if (!r) return;
+    var m = curMember();
+    if (!m || r.parentId !== m.id) { showToast('내가 작성한 후기만 삭제할 수 있어요.'); return; }
+    openModal('<div class="sheet-handle"></div><h3 class="sheet-title">후기 삭제</h3>' +
+      '<p class="sheet-sub" style="margin-top:6px">“' + esc(r.content.slice(0, 60)) + (r.content.length > 60 ? '…' : '') + '” 후기를 삭제할까요? 삭제하면 되돌릴 수 없어요.</p>' +
+      '<div class="form-body" style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<button class="btn btn-ghost btn-lg" data-act="closeModal">취소</button>' +
+        '<button class="btn btn-no btn-lg active" data-act="confirmDeleteReview" data-id="' + esc(r.id) + '">삭제</button>' +
+      '</div>');
+  }
+
+  function deleteReview(reviewId, done) {
+    function finish(ok, msg) { if (msg) showToast(msg); if (ok) closeModal(); if (done) done(ok); }
+    if (CLOUD && cloud.profile) {
+      if (cloud.reviewsReady) {
+        db.from('teacher_reviews').delete().eq('id', reviewId).eq('parent_id', cloud.profile.id).then(function (r) {
+          if (r && r.error) { finish(false, '후기 삭제 실패: ' + (r.error.message || r.error)); return; }
+          finish(true, '후기를 삭제했어요.');
+          cloudLoad();
+        });
+        return;
+      }
+      saveLocalReviews(localReviews().filter(function (x) { return x.id !== reviewId; }));
+      finish(true, '후기를 삭제했어요. (이 기기에 임시 저장)');
+      cloudLoad();
+      return;
+    }
+    state.reviews = (state.reviews || []).filter(function (r) { return r.id !== reviewId; });
+    save(); finish(true, '후기를 삭제했어요.'); render();
+  }
+
+  /* ---------------- 11-a-2. 건의 · 오류 제보 ---------------- */
+  var FEEDBACK_KINDS = [
+    ['오류', '화면이 안 되거나 잘못됐어요'],
+    ['불편', '쓰기 불편한 점이 있어요'],
+    ['아이디어', '이런 기능이 있으면 좋아요']
+  ];
+  function openFeedbackModal() {
+    var kind = '오류';
+    openModal('<div class="sheet-handle"></div>' +
+      '<div class="modal-head"><div><h3 class="sheet-title">건의 · 오류 제보</h3><p class="sheet-sub">Teacher Link를 쓰다가 불편했거나 잘못된 점을 한 줄로 알려 주세요.</p></div>' +
+      '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
+      '<div class="form-body">' +
+        '<div class="field"><span>종류</span>' +
+          '<div class="fb-kinds" id="fbKinds" role="radiogroup" aria-label="제보 종류">' + FEEDBACK_KINDS.map(function (k) {
+            return '<button type="button" class="fb-kind' + (k[0] === kind ? ' on' : '') + '" data-kind="' + k[0] + '"><b>' + k[0] + '</b><span>' + k[1] + '</span></button>';
+          }).join('') + '</div>' +
+        '</div>' +
+        '<label class="field"><span>한 줄 내용 <em>최대 300자</em></span><textarea id="fbContent" class="input textarea" rows="3" maxlength="300" placeholder="예: 회원 추가 버튼을 눌러도 화면이 그대로예요"></textarea></label>' +
+        '<div class="apply-help" id="fbCount">0 / 300자</div>' +
+        '<label class="field"><span>연락처 <em>선택 · 답변 받을 번호나 이메일</em></span><input id="fbContact" class="input" maxlength="60" placeholder="예: 010-0000-0000 또는 name@example.com"></label>' +
+        '<div class="apply-help" id="fbHelp"></div>' +
+        '<button type="button" class="btn btn-emerald btn-lg btn-block" id="fbSend">제보 보내기</button>' +
+        (feedbackLocalOnly() ? '<div class="rv-note rv-local">' + ic('info') + ' 서버 제보함이 준비되기 전까지는 이 기기에만 임시 저장돼요.</div>' : '') +
+        '<div class="apply-help">보내 주신 내용은 Teacher Link를 더 낫게 만드는 데에만 씁니다.</div>' +
+      '</div>');
+    var sheet = $('#modalRoot .sheet');
+    var q = function (s) { return sheet.querySelector(s); };
+    var kindBtns = $all('.fb-kind', sheet);
+    function refreshKinds() { kindBtns.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-kind') === kind); }); }
+    function validate() {
+      var txt = q('#fbContent').value.trim();
+      q('#fbCount').textContent = txt.length + ' / 300자';
+      var ok = txt.length > 0 && txt.length <= MAX_FEEDBACK_LEN;
+      q('#fbSend').disabled = !ok;
+      var h = q('#fbHelp');
+      h.textContent = ok ? '준비됐어요. [제보 보내기]를 누르면 전송돼요.' : '한 줄 내용을 입력해 주세요.';
+      h.classList.toggle('ok', ok);
+    }
+    kindBtns.forEach(function (b) { b.addEventListener('click', function () { kind = b.getAttribute('data-kind'); refreshKinds(); }); });
+    q('#fbContent').addEventListener('input', validate);
+    q('#fbSend').addEventListener('click', function () {
+      if (q('#fbSend').disabled) return;
+      var btn = q('#fbSend'); btn.disabled = true; btn.textContent = '보내는 중...';
+      sendAppFeedback(kind, q('#fbContent').value.trim(), q('#fbContact').value.trim(), function () { btn.disabled = false; btn.textContent = '제보 보내기'; });
+    });
+    refreshKinds(); validate();
+  }
+
+  function sendAppFeedback(kind, content, contact, done) {
+    content = String(content || '').replace(/\s+/g, ' ').trim().slice(0, MAX_FEEDBACK_LEN);
+    contact = String(contact || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!content) { showToast('한 줄 내용을 입력해 주세요.'); if (done) done(false); return; }
+    if (FEEDBACK_KINDS.map(function (k) { return k[0]; }).indexOf(kind) < 0) kind = '불편';
+    function finish(ok, msg) { if (msg) showToast(msg); if (ok) closeModal(); if (done) done(ok); }
+    var localRow = { id: uid('fb'), app_name: 'teacher-link', kind: kind, content: content, contact: contact, created_at: new Date().toISOString() };
+    if (CLOUD && cloud.profile) {
+      if (cloud.feedbackReady) {
+        db.from('app_feedback').insert({ app_name: 'teacher-link', user_id: cloud.profile.id, user_role: cloud.profile.role || '',
+          kind: kind, content: content, contact: contact || null, page: String(location.pathname + location.search).slice(0, 120) }).then(function (r) {
+          if (r && r.error) { finish(false, '제보 전송 실패: ' + (r.error.message || r.error)); return; }
+          finish(true, '건의·오류 제보가 전송됐어요. 감사합니다!');
+        });
+        return;
+      }
+      var list = localFeedback(); list.push(localRow); saveLocalFeedback(list);
+      finish(true, '제보를 받았어요! (이 기기에 임시 저장)');
+      return;
+    }
+    var demoList = localFeedback(); demoList.push(localRow); saveLocalFeedback(demoList);
+    finish(true, '건의·오류 제보가 전달됐어요. 감사합니다!');
+  }
+
   function openConfirmReset() {
     openModal('<div class="sheet-handle"></div><h3 class="sheet-title">데모 데이터 초기화</h3>' +
       '<p class="sheet-sub" style="margin-top:6px">처음 데모 상태로 되돌릴까요? 입력·변경한 내용(신청, 출석, 피드백, 프로필)이 모두 사라져요.</p>' +
@@ -1747,7 +2268,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         extra =
           '<label class="field"><span>선생님 이름 <em>필수</em></span><input id="auName" class="input" maxlength="20" placeholder="예: 홍길동"></label>' +
           '<div class="field-2">' +
-            '<label class="field"><span>종목</span><select id="auSport" class="input select">' + SPORTS.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label>' +
+            '<label class="field"><span>과목·분야</span><select id="auSport" class="input select">' + SUBJECTS.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
             '<label class="field"><span>지역</span><select id="auRegion" class="input select">' + REGIONS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select></label>' +
           '</div>' +
           '<label class="field"><span>경력 <em>필수</em></span><input id="auCareer" class="input" maxlength="40" placeholder="예: 5년 지도 · 초등 축구 클럽 선생님"></label>' +
@@ -1900,8 +2421,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
 
   function makeCoachFromProfile(p) {
-    return { id: p.id, name: p.name || '선생님', sport: p.sport || SPORTS[0], region: p.region || REGIONS[0], place: p.place || '',
-      career: p.experience || '', intro: p.bio || '', slots: Array.isArray(p.slots) ? p.slots : [], slotMemo: p.slot_memo || '',
+    var sb = splitCoachBio(p.bio);
+    var subs = (Array.isArray(p.subjects) && p.subjects.length) ? p.subjects.map(cleanSubject).filter(Boolean).slice(0, MAX_SUBJECTS) : sb.subjects;
+    if (!subs.length) subs = [p.sport || SUBJECTS[0]];
+    return { id: p.id, name: p.name || '선생님', sport: subs[0], subjects: subs, region: p.region || REGIONS[0], place: p.place || '',
+      career: p.experience || '', intro: sb.bio || '', slots: Array.isArray(p.slots) ? p.slots : [], slotMemo: p.slot_memo || '',
       feeSingle: Number(p.fee_single) || 0, packageCount: Number(p.package_count) || 10, packagePrice: Number(p.package_price) || 0,
       review: '', rating: p.rating != null ? Number(p.rating) : 0, reviews: Number(p.reviews) || 0,
       inviteCode: p.invite_code || '', isPublic: p.is_public !== false };
@@ -1910,9 +2434,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     return { id: p.id, name: p.name || '선수', grade: p.grade || '', parent: p.parent_name || '', coachId: null };
   }
 
-  function buildCloudState(profiles, enrollments, logs, scheds) {
+  function buildCloudState(profiles, enrollments, logs, scheds, reviews) {
     var me = cloud.profile;
     var st = emptyCloudState();
+    // profiles.subjects 컬럼이 원격 DB에 생겼는지 확인 (없으면 bio 끝 구분자로 안전하게 대체)
+    cloud.subjectsCol = (profiles || []).some(function (p) { return p && Object.prototype.hasOwnProperty.call(p, 'subjects'); })
+      || !!(me && Object.prototype.hasOwnProperty.call(me, 'subjects'));
+    // 후기 (서버 teacher_reviews 또는 DB 준비 전 이 기기 임시 저장분)
+    st.reviews = (reviews || []).map(function (r) {
+      return { id: r.id, coachId: r.coachId || r.coach_id, parentId: r.parentId || r.parent_id,
+        rating: Number(r.rating) || 0, content: r.content || '', reply: r.reply || '',
+        createdAt: r.createdAt || cloudDay(r.created_at || new Date()), updatedAt: r.updatedAt || r.updated_at || '' };
+    });
     (profiles || []).forEach(function (p) {
       if (p.role === 'coach') st.coaches.push(makeCoachFromProfile(p));
       else st.members.push(makeMemberFromProfile(p));
@@ -2043,14 +2576,22 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       db.from('profiles').select('*'),
       db.from('enrollments').select('*').order('created_at', { ascending: true }),
       db.from('lesson_logs').select('*').order('created_at', { ascending: true }),
-      db.from('schedule_requests').select('*').order('created_at', { ascending: true })
+      db.from('schedule_requests').select('*').order('created_at', { ascending: true }),
+      db.from('teacher_reviews').select('*').order('created_at', { ascending: true }),
+      db.from('app_feedback').select('id').limit(1)
     ]).then(function (res) {
       cloud.loading = false;
       if (cloud.queuedAgain) cloud.queuedAgain = false;
       var err = null;
-      (res || []).forEach(function (r) { if (r && r.error && !err) err = r.error; });
+      (res || []).slice(0, 4).forEach(function (r) { if (r && r.error && !err) err = r.error; });
       if (err) { showToast('데이터를 불러오지 못했어요: ' + (err.message || err)); return; }
-      var built = buildCloudState(res[0].data || [], res[1].data || [], res[2].data || [], res[3].data || []);
+      // 후기 테이블: 있으면 서버, 아직 없으면 이 기기 임시 저장분으로 우아하게 대체
+      var rvRes = res[4] || {}; var rvRows;
+      if (!rvRes.error) { cloud.reviewsReady = true; rvRows = rvRes.data || []; subscribeReviewsRealtime(); }
+      else { cloud.reviewsReady = false; rvRows = localReviews(); }
+      cloud.feedbackReady = !(res[5] && res[5].error);
+      cloud.loaded = true;
+      var built = buildCloudState(res[0].data || [], res[1].data || [], res[2].data || [], res[3].data || [], rvRows);
       state = built;
       applyInviteParam();
       var sig = JSON.stringify(state);
@@ -2076,6 +2617,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         .on('postgres_changes', { event: '*', schema: 'public', table: 'lesson_logs' }, cloudReloadSoon)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'schedule_requests' }, cloudReloadSoon)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, cloudReloadSoon)
+        .subscribe();
+    } catch (e) { /* 실시간 구독 실패 시 15초 폴링으로 동기화 */ }
+  }
+  function subscribeReviewsRealtime() {
+    if (!db || cloud.rvChannel) return;
+    try {
+      cloud.rvChannel = db.channel('teacherlink-reviews-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'teacher_reviews' }, cloudReloadSoon)
         .subscribe();
     } catch (e) { /* 실시간 구독 실패 시 15초 폴링으로 동기화 */ }
   }
@@ -2150,8 +2699,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
   function logout() {
     if (CLOUD) {
-      if (db) { try { db.auth.signOut(); } catch (e) { /* 무시 */ } if (cloud.channel) { try { db.removeChannel(cloud.channel); } catch (e2) { /* 무시 */ } cloud.channel = null; } }
+      if (db) { try { db.auth.signOut(); } catch (e) { /* 무시 */ } if (cloud.channel) { try { db.removeChannel(cloud.channel); } catch (e2) { /* 무시 */ } cloud.channel = null; } if (cloud.rvChannel) { try { db.removeChannel(cloud.rvChannel); } catch (e3) { /* 무시 */ } cloud.rvChannel = null; } }
       cloud.user = null; cloud.profile = null; cloud.lastJson = ''; cloud.rendered = false; cloud.firstInviteShown = '';
+      cloud.loaded = false; cloud.reviewsReady = null; cloud.subjectsCol = false; cloud.feedbackReady = null;
       state = emptyCloudState();
       closeModal(); render({ resetScroll: true });
       showToast('로그아웃했어요.');
@@ -2165,7 +2715,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     if (!name) { showToast('이름을 입력해 주세요.'); $('#suName').focus(); return; }
     if (!career) { showToast('경력을 입력해 주세요.'); $('#suCareer').focus(); return; }
     var c = {
-      id: uid('c'), name: name, sport: $('#suSport').value, region: $('#suRegion').value, place: '',
+      id: uid('c'), name: name, sport: $('#suSport').value, subjects: [$('#suSport').value], region: $('#suRegion').value, place: '',
       career: career, intro: '', slots: [], slotMemo: '',
       feeSingle: digits($('#suFee').value) || 40000, packageCount: 10, packagePrice: digits($('#suPkg').value) || 350000,
       review: '', rating: 0, reviews: 0
@@ -2345,13 +2895,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     if (!name) { showToast('이름을 입력해 주세요.'); return; }
     if (!career) { showToast('경력을 입력해 주세요.'); return; }
     if (!feeSingle || !pkgPrice || !pkgCount) { showToast('1회·패키지 비용과 횟수를 숫자로 입력해 주세요.'); return; }
+    var subjects = $all('#pSubjects .subj-chip.on').map(function (el) { return el.getAttribute('data-subj'); }).filter(Boolean).slice(0, MAX_SUBJECTS);
+    if (!subjects.length) { showToast('과목을 1개 이상 선택해 주세요.'); return; }
     if (CLOUD) {
-      var sp = $('#pSport').value, rg = $('#pRegion').value;
+      var sp = subjects[0], rg = $('#pRegion').value;
       var bio = $('#pIntro').value.trim(), place = $('#pPlace').value.trim(), slotMemo = $('#pSlotMemo').value.trim();
       var slots = $all('.slot-cb:checked').map(function (el) { return el.value; });
-      db.from('profiles').update({ name: name, sport: sp, region: rg, experience: career, bio: bio, place: place,
+      var upd = { name: name, sport: sp, region: rg, experience: career, bio: bio, place: place,
         slots: slots, slot_memo: slotMemo, fee_single: feeSingle, package_count: pkgCount, package_price: pkgPrice,
-        fee_text: feeTextOf(feeSingle, pkgCount, pkgPrice) }).eq('id', cloud.profile.id).select('id').then(function (r) {
+        fee_text: feeTextOf(feeSingle, pkgCount, pkgPrice) };
+      if (cloud.subjectsCol) upd.subjects = subjects; else upd.bio = bioWithSubjects(bio, subjects);
+      db.from('profiles').update(upd).eq('id', cloud.profile.id).select('id').then(function (r) {
         if (r.error) { showToast('프로필 저장 실패: ' + (r.error.message || r.error)); return; }
         if (!r.data || !r.data.length) { showToast('프로필이 저장되지 않았어요. 다시 로그인해 보세요.'); return; }
         showToast('프로필이 저장됐어요. 선수·학부모 화면에 바로 반영됩니다.');
@@ -2360,7 +2914,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       return;
     }
     c.name = name;
-    c.sport = $('#pSport').value;
+    c.subjects = subjects;
+    c.sport = subjects[0];
     c.region = $('#pRegion').value;
     c.career = career;
     c.intro = $('#pIntro').value.trim();
@@ -2503,7 +3058,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       app.className = 'landing-wrap';
       app.innerHTML = landingHTML();
     } else if (state.session.role === 'coach') {
-      var cinner = ui.coachTab === 'schedule' ? coachScheduleHTML() : ui.coachTab === 'members' ? coachMembersHTML() : ui.coachTab === 'profile' ? coachProfileHTML() : coachHomeHTML();
+      var cinner = ui.coachTab === 'schedule' ? coachScheduleHTML() : ui.coachTab === 'members' ? coachMembersHTML() : ui.coachTab === 'reviews' ? coachReviewsHTML() : ui.coachTab === 'profile' ? coachProfileHTML() : coachHomeHTML();
       app.className = 'app-shell';
       app.innerHTML = headerHTML() + '<main class="view" id="view"><div class="vpad">' + cinner + '</div></main>' + navHTML();
     } else {
@@ -2511,6 +3066,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       app.className = 'app-shell';
       app.innerHTML = headerHTML() + '<main class="view" id="view"><div class="vpad">' + playerSwitchHTML() + pinner + '</div></main>' + navHTML();
     }
+    // 과목 필터 칩 줄: 선택된 칩이 오른쪽에 있어도 보이도록 가로 스크롤만 맞춰 줌
+    var onChip = app.querySelector('.chip-row .fchip.on');
+    if (onChip && onChip.parentNode) { try { onChip.parentNode.scrollLeft = Math.max(0, onChip.offsetLeft - 78); } catch (e) { /* 무시 */ } }
     if (state.session && key === lastKey && !opts.resetScroll) {
       var nv = $('#view');
       if (nv) nv.scrollTop = prevTop;
@@ -2563,6 +3121,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
       case 'openApply': openApplyModal(id, { type: t.getAttribute('data-type') || '', newChild: t.getAttribute('data-newchild') === '1', childName: t.getAttribute('data-child') || '', grade: t.getAttribute('data-grade') || '' }); break;
       case 'setSport': ui.filters.sport = t.getAttribute('data-v'); render(); break;
+      case 'toggleSubj': toggleSubjectChip(t); break;
+      case 'addCustomSubj': addCustomSubject(); break;
+      case 'openReview': openReviewModal(id); break;
+      case 'editReview': var rvEdit = reviewById(id); if (rvEdit) openReviewModal(rvEdit.coachId); break;
+      case 'askDeleteReview': openDeleteReviewModal(id); break;
+      case 'confirmDeleteReview': deleteReview(id); break;
+      case 'openReply': openReplyModal(id); break;
+      case 'openFeedback': openFeedbackModal(); break;
       case 'openCoachDetail': ui.playerTab = 'find'; ui.detailCoachId = id; ui.inviteBanner = null; render({ resetScroll: true }); break;
       case 'backToList': ui.detailCoachId = null; render(); break;
       case 'openChangeReq': openChangeReqModal(id); break;
