@@ -533,9 +533,33 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   </div>
 </div>
 <script>
-/* ===== Teacher Link · 무료 웹앱 시안 (vanilla JS, localStorage) ===== */
+/* ===== Teacher Link · Supabase 무료 DB 연동 버전 (vanilla JS) =====
+   · 아래 SUPABASE_URL / SUPABASE_ANON_KEY 두 칸만 채우면 실서버 모드로 전환!
+   · 두 칸이 비어 있으면 기존 localStorage 데모 모드로 자동 폴백합니다.
+   · ⚠️ service_role(비밀) 키는 절대 여기에 넣지 마세요. anon public 공개 키만! ===== */
 (function () {
   'use strict';
+
+  /* ===== Supabase 설정 (이 두 줄만 채우면 0초 만에 서버 모드) ===== */
+  var SUPABASE_URL = 'https://naodrwpqtxrbinjrovjr.supabase.co';        // 예: 'https://abcd1234.supabase.co'
+  var SUPABASE_ANON_KEY = 'sb_publishable_XiSj61w20oDwhnMPHJzSzQ_ilZX3Kj1';   // Supabase > Project Settings > API Keys > anon public 키 (eyJ...)
+  /* ============================================================ */
+
+  function looksLikeServiceRole(k) {
+    try {
+      var p = k.split('.')[1]; if (!p) return false;
+      var pad = p.replace(/-/g, '+').replace(/_/g, '/'); while (pad.length % 4) pad += '=';
+      var j = JSON.parse(atob(pad)); return j && j.role === 'service_role';
+    } catch (e) { return false; }
+  }
+  var CLOUD = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
+  if (CLOUD && looksLikeServiceRole(SUPABASE_ANON_KEY)) {
+    try { console.warn('[Teacher Link] service_role 키는 프론트엔드에 쓸 수 없어요. anon public 키를 넣어 주세요. (데모 모드로 실행)'); } catch (e) {}
+    CLOUD = false;
+  }
+  var db = null;
+  var cloud = { user: null, profile: null, channel: null, pollTimer: null, lastJson: '', pendingJson: '', firstInviteShown: '', loading: false };
+  var reloadTimer = null;
 
   /* ---------------- 1. 상수·유틸 ---------------- */
   var LS_KEY = 'teacherlink_state_v2';
@@ -686,7 +710,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 시 메모리 유지 */ } }
 
-  state = loadState();
+  function emptyCloudState() {
+    return { v: 2, coaches: [], members: [], applications: [], memberships: [], schedules: [], session: null, lastPlayerId: null, lastCoachId: null };
+  }
+  state = CLOUD ? emptyCloudState() : loadState();
   var ui = {
     coachTab: 'home',
     playerTab: 'lessons',
@@ -717,7 +744,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
   function inviteUrl(coachId) {
     var base = location.href.split('#')[0].split('?')[0];
-    return base + '?coach=' + encodeURIComponent(coachId);
+    var c = coachById(coachId);
+    var code = (c && c.inviteCode) ? c.inviteCode : coachId;   // 서버 모드에서는 초대 코드(invite_code)를 사용
+    return base + '?coach=' + encodeURIComponent(code);
+  }
+  function coachByInvite(code) {
+    if (!code) return null;
+    return state.coaches.filter(function (c) { return c.inviteCode === code || c.id === code; })[0] || null;
   }
   function appRank(a) { return ({ '대기': 0, '보류': 1, '수락': 2, '거절': 3 })[a.status] != null ? ({ '대기': 0, '보류': 1, '수락': 2, '거절': 3 })[a.status] : 4; }
 
@@ -744,7 +777,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   /* ---------------- 7. 랜딩 ---------------- */
   function landingHTML() {
     return '<div class="landing">' +
-      '<header class="land-head"><div class="brand">' + logoSVG() + '<span>Teacher<em>Link</em></span></div><span class="ver-pill">무료 배포 v1.0</span></header>' +
+      '<header class="land-head"><div class="brand">' + logoSVG() + '<span>Teacher<em>Link</em></span></div><span class="ver-pill">' + (CLOUD ? '서버 연결됨' : '무료 배포 v1.0 · 데모') + '</span></header>' +
       '<div class="land-hero">' +
         '<span class="hero-chip">' + ic('ball') + ' 코치 · 선수 · 학부모 레슨 연결</span>' +
         '<h1>코치와 선수를<br>가장 쉽게 잇는 방법</h1>' +
@@ -769,9 +802,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       '</div>' +
       '<div class="land-note">' +
         '<p><b>무료 배포 안내</b> 지금은 모든 기능을 무료로 제공해요. 코치가 늘면 상단 노출·그룹 관리·정산 엑셀·월 구독 같은 유료 기능이 추가될 수 있어요.</p>' +
-        '<p><b>데모 안내</b> 이 화면은 실제 서버·알림톡·결제와 연동되지 않는 데모 시안이에요. 입력한 내용은 이 기기 브라우저(localStorage)에만 저장돼요.</p>' +
+        (CLOUD
+          ? '<p><b>서버 연결됨</b> Supabase 무료 DB에 저장되고, 코치·선수(학부모)가 서로 다른 폰에서도 같은 내용을 실시간으로 확인해요. 이메일로 로그인해요.</p>'
+          : '<p><b>데모 안내</b> 지금은 서버 연결 전이라 입력한 내용이 이 기기 브라우저(localStorage)에만 저장돼요. Supabase 주소·anon 키를 넣으면 서버 모드로 자동 전환됩니다.</p>') +
       '</div>' +
-      '<footer class="land-foot">© 2026 Teacher Link · 무료 버전 데모</footer>' +
+      '<footer class="land-foot">© 2026 Teacher Link · ' + (CLOUD ? 'Supabase 연동' : '무료 버전 데모') + '</footer>' +
     '</div>';
   }
 
@@ -839,12 +874,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var sorted = apps.slice().sort(function (a, b) { return appRank(a) - appRank(b) || String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
     return '' +
       '<section class="hero-invite">' +
-        '<div class="hi-top"><span class="hi-badge">1단계 검증용</span><span class="hi-ic">' + ic('link') + '</span></div>' +
+        '<div class="hi-top"><span class="hi-badge">' + (CLOUD ? '서버 연결됨 · 실시간 동기화' : '1단계 검증용') + '</span><span class="hi-ic">' + ic('link') + '</span></div>' +
         '<h2>내 전용 초대 링크</h2>' +
         '<p>이 링크로 들어온 학부모님은 바로 <b>내 프로필</b>에 연결돼요. 문자·카톡으로 보내 보세요.</p>' +
         '<div class="link-row"><input id="inviteUrl" class="link-input" readonly value="' + esc(inviteUrl(c.id)) + '" aria-label="내 전용 초대 링크">' +
           '<button class="btn btn-emerald" data-act="copyInvite" data-id="' + c.id + '">' + ic('copy') + ' 복사</button></div>' +
-        '<div class="hi-hint" id="copyHint">?coach=' + esc(c.id) + ' 로 열면 내 프로필로 바로 연결됩니다</div>' +
+        '<div class="hi-hint" id="copyHint">?coach=' + esc(c.inviteCode || c.id) + ' 로 열면 내 프로필로 바로 연결됩니다</div>' +
       '</section>' +
       '<div class="stats">' +
         '<div class="stat"><div class="stat-n ' + (pending ? 'em' : '') + '">' + pending + '</div><div class="stat-l">대기 신청</div></div>' +
@@ -1002,9 +1037,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<label class="field"><span>패키지 비용(원) <em>예: 10회권</em></span><input id="pPackagePrice" class="input" inputmode="numeric" value="' + esc(c.packagePrice) + '"></label>' +
         '<button type="button" class="btn btn-emerald btn-lg btn-block" data-act="saveProfile">' + ic('save') + ' 프로필 저장</button>' +
       '</form>' +
-      '<div class="sec-head"><h3>계정 · 데모 설정</h3></div>' +
+      accountMenuHTML();
+  }
+
+  function accountMenuHTML() {
+    if (CLOUD) {
+      return '<div class="sec-head"><h3>계정</h3><span class="sec-sub">' + esc((cloud.user && cloud.user.email) || '') + '</span></div>' +
+        '<div class="card menu-card">' +
+        '<button class="menu-item" data-act="logout">' + ic('logout') + ' 로그아웃 ' + ic('chevR') + '</button>' +
+        '</div>';
+    }
+    return '<div class="sec-head"><h3>계정 · 데모 설정</h3></div>' +
       '<div class="card menu-card">' +
-        '<button class="menu-item" data-act="switchDemo">' + ic('users') + ' 다른 데모 코치 계정으로 전환 ' + ic('chevR') + '</button>' +
+        '<button class="menu-item" data-act="switchDemo">' + ic('users') + ' 다른 데모 계정으로 전환 ' + ic('chevR') + '</button>' +
         '<button class="menu-item" data-act="logout">' + ic('logout') + ' 로그아웃 · 역할 바꾸기 ' + ic('chevR') + '</button>' +
         '<button class="menu-item danger" data-act="resetDemo">' + ic('refresh') + ' 데모 데이터 초기화 ' + ic('chevR') + '</button>' +
       '</div>';
@@ -1075,7 +1120,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       (!ms && !pendingApp ? '<div class="cta-card"><p>아직 이 코치에게 신청한 레슨이 없어요. 체험 레슨부터 가볍게 시작해 보세요.</p>' +
         '<button class="btn btn-emerald btn-lg btn-block" data-act="openApply" data-id="' + c.id + '">체험·레슨 신청하기</button></div>' : '') +
       (ms ? '<div style="margin-top:10px"><button class="btn btn-soft btn-block" data-act="openApply" data-id="' + c.id + '">' + ic('plus') + ' 추가 레슨 신청하기</button></div>' : '') +
-      '<div class="who-note">' + ic('refresh') + ' 코치 화면과 같은 데이터를 실시간으로 보여줘요 (localStorage)</div>';
+      '<div class="who-note">' + ic('refresh') + ' 코치 화면과 같은 데이터를 실시간으로 보여줘요 (' + (CLOUD ? 'Supabase 서버' : 'localStorage') + ')</div>';
   }
 
   function playerLessonHTML(ms, c) {
@@ -1179,16 +1224,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             '<div class="consent-ok">' + ic('shield') + ' 개인정보 수집·이용 동의 ✓ · 만 14세 미만 법정대리인 동의 ✓</div></div>';
         }).join('') : '<div class="muted small">아직 신청 내역이 없어요.</div>') +
       '</div>' +
-      '<div class="sec-head"><h3>계정 · 데모 설정</h3></div>' +
-      '<div class="card menu-card">' +
-        '<button class="menu-item" data-act="switchDemo">' + ic('users') + ' 다른 데모 계정으로 전환 ' + ic('chevR') + '</button>' +
-        '<button class="menu-item" data-act="logout">' + ic('logout') + ' 로그아웃 · 역할 바꾸기 ' + ic('chevR') + '</button>' +
-        '<button class="menu-item danger" data-act="resetDemo">' + ic('refresh') + ' 데모 데이터 초기화 ' + ic('chevR') + '</button>' +
-      '</div>';
+      accountMenuHTML();
   }
 
   /* ---------------- 11. 모달 ---------------- */
   function openRoleSheet(role) {
+    if (CLOUD) { openAuthSheet(role, 'login'); return; }
     if (role === 'coach') {
       var list = state.coaches.map(function (c) {
         return '<button class="acct-row" data-act="loginCoach" data-id="' + c.id + '">' +
@@ -1332,6 +1373,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     });
     q('#applySubmit').addEventListener('click', function () {
       if (q('#applySubmit').disabled) return;
+      if (CLOUD) {
+        if (!cloud.profile) { showToast('먼저 로그인해 주세요.'); return; }
+        var cbtn = q('#applySubmit'); cbtn.disabled = true; cbtn.textContent = '신청 보내는 중...';
+        var daysSel = DAY_ORDER.filter(function (d) { return sel.days.indexOf(d) >= 0; });
+        db.from('enrollments').insert({
+          coach_id: c.id, student_id: cloud.profile.id, status: 'pending', total_sessions: 0, completed_sessions: 0,
+          athlete_name: q('#aName').value.trim(), grade: q('#aGrade').value, parent_name: (m && m.parent) || cloud.profile.parent_name || '',
+          lesson_type: sel.type, days: daysSel, preferred_time: q('#aTime').value, memo: q('#aMemo').value.trim(),
+          consent_privacy: true, consent_guardian: true
+        }).then(function (r) {
+          if (r.error) { cbtn.disabled = false; cbtn.textContent = '신청서 제출하기'; showToast('신청 전송 실패: ' + (r.error.message || r.error)); return; }
+          closeModal();
+          ui.playerTab = 'lessons'; ui.detailCoachId = null; ui.inviteBanner = null;
+          showToast('신청이 접수됐어요! 코치가 확인하면 바로 상태가 바뀝니다.');
+          return cloudLoad().then(function () { render({ resetScroll: true }); });
+        });
+        return;
+      }
       var app = {
         id: uid('a'), coachId: c.id, memberId: m.id,
         athleteName: q('#aName').value.trim(), grade: q('#aGrade').value, parentName: m.parent || '',
@@ -1372,6 +1431,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       var date = $('#absDate').value || todayISO();
       var memo = $('#absMemo').value.trim();
       if (!memo) { showToast('메모 내용을 입력해 주세요.'); $('#absMemo').focus(); return; }
+      if (CLOUD) {
+        var eid = ms.activeId || ms.id;
+        db.from('lesson_logs').insert({ enrollment_id: eid, coach_id: cloud.profile.id, student_id: ms.memberId,
+          lesson_date: date, status: type === '보강' ? 'makeup' : 'absent', feedback: memo, attended: false }).then(function (r) {
+          if (r.error) { showToast('저장 실패: ' + (r.error.message || r.error)); return; }
+          closeModal();
+          showToast(type + ' 메모가 저장됐어요. 선수·학부모 화면에도 표시됩니다.');
+          return cloudLoad();
+        });
+        return;
+      }
       ms.notes = ms.notes || [];
       ms.notes.unshift({ date: date, type: type, memo: memo });
       save(); closeModal(); render();
@@ -1397,6 +1467,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     $('#crSave').addEventListener('click', function () {
       var d = $('#crDate').value, t = $('#crTime').value, memo = $('#crMemo').value.trim();
       if (!d) { showToast('희망 날짜를 선택해 주세요.'); return; }
+      if (CLOUD) {
+        db.from('schedule_requests').insert({ enrollment_id: s.enrollmentId, requested_by: cloud.profile.id,
+          proposed_time: kstToISO(d, t), note: memo, status: 'pending' }).then(function (r) {
+          if (r.error) { showToast('요청 실패: ' + (r.error.message || r.error)); return; }
+          closeModal();
+          showToast('일정 변경 요청을 보냈어요. 코치가 확인하면 확정돼요.');
+          return cloudLoad();
+        });
+        return;
+      }
       s.changeRequest = { date: d, time: t, memo: memo, at: todayISO() };
       s.status = '변경 요청';
       save(); closeModal(); render();
@@ -1412,6 +1492,433 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<button class="btn btn-no btn-lg active" data-act="confirmReset">초기화</button>' +
       '</div>');
   }
+
+  /* ---------------- 11-b. Supabase 클라우드 모드 (로그인·실시간 동기화) ---------------- */
+  var ST_TO_KO = { pending: '대기', paused: '보류', accepted: '수락', rejected: '거절' };
+  var KO_TO_ST = { '대기': 'pending', '보류': 'paused', '수락': 'accepted', '거절': 'rejected' };
+
+  function kstParts(ts) {
+    var d = (ts instanceof Date) ? ts : new Date(ts);
+    if (isNaN(d.getTime())) return { date: todayISO(), time: '00:00' };
+    var k = new Date(d.getTime() + 9 * 3600 * 1000); // 항상 한국시간(KST, UTC+9) 기준
+    return { date: k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate()), time: pad(k.getUTCHours()) + ':' + pad(k.getUTCMinutes()) };
+  }
+  function kstToISO(date, time) { return date + 'T' + (time || '00:00') + ':00+09:00'; }
+  function cloudDay(ts) { return kstParts(ts).date; }
+  function makeInviteCode() {
+    var chars = 'abcdefghjkmnpqrstuvwxyz23456789'; var out = '';
+    for (var i = 0; i < 8; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+  function feeTextOf(feeSingle, pkgCount, pkgPrice) {
+    return '1회 ' + feeSingle.toLocaleString('ko-KR') + '원 · ' + pkgCount + '회 ' + pkgPrice.toLocaleString('ko-KR') + '원';
+  }
+  function authMsgHide() { var el = document.getElementById('authMsg'); if (el) el.style.display = 'none'; }
+  function authError(msg) { var el = document.getElementById('authMsg'); if (el) { el.textContent = msg; el.style.display = 'block'; } else { showToast(msg); } }
+  function setAuthBusy(busy) {
+    var btn = document.getElementById('authSubmit'); if (!btn) return;
+    btn.disabled = busy; btn.textContent = busy ? '잠시만요...' : (btn.getAttribute('data-mode') === 'signup' ? '가입하고 시작하기' : '로그인');
+  }
+  function authErrText(err) {
+    var m = String((err && err.message) || err || ''); var l = m.toLowerCase();
+    if (l.indexOf('invalid login credentials') >= 0) return '이메일 또는 비밀번호가 올바르지 않아요.';
+    if (l.indexOf('email not confirmed') >= 0) return '이메일 인증을 먼저 완료해 주세요. 받은 메일함의 확인 링크를 누른 뒤 다시 로그인해 주세요.';
+    if (l.indexOf('already registered') >= 0 || l.indexOf('already been registered') >= 0) return '이미 가입된 이메일이에요. [로그인]으로 들어와 주세요.';
+    if (l.indexOf('password') >= 0 && l.indexOf('6') >= 0) return '비밀번호는 6자 이상으로 정해 주세요.';
+    if (l.indexOf('rate limit') >= 0 || l.indexOf('too many') >= 0) return '잠시 후 다시 시도해 주세요 (요청이 너무 잦아요).';
+    if (l.indexOf('failed to fetch') >= 0 || l.indexOf('network') >= 0) return '서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.';
+    return m || '알 수 없는 오류가 발생했어요.';
+  }
+
+  function openAuthSheet(role, mode) {
+    mode = mode === 'signup' ? 'signup' : 'login';
+    var isCoach = role === 'coach';
+    var title = isCoach ? '코치로 시작' : '선수·학부모로 시작';
+    var sub = isCoach ? '이메일로 코치 계정에 로그인하거나 새로 가입하세요. 프로필과 초대 링크가 서버에 저장돼요.'
+      : '이메일로 로그인하거나 새로 가입하세요. 코치에게 받은 초대 링크(?coach=...)로 열면 바로 연결돼요.';
+    var extra = '';
+    if (mode === 'signup') {
+      if (isCoach) {
+        extra =
+          '<label class="field"><span>코치 이름 <em>필수</em></span><input id="auName" class="input" maxlength="20" placeholder="예: 홍길동"></label>' +
+          '<div class="field-2">' +
+            '<label class="field"><span>종목</span><select id="auSport" class="input select">' + SPORTS.map(function (s) { return '<option>' + s + '</option>'; }).join('') + '</select></label>' +
+            '<label class="field"><span>지역</span><select id="auRegion" class="input select">' + REGIONS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select></label>' +
+          '</div>' +
+          '<label class="field"><span>경력 <em>필수</em></span><input id="auCareer" class="input" maxlength="40" placeholder="예: 5년 지도 · 초등 축구 클럽 코치"></label>' +
+          '<div class="field-2">' +
+            '<label class="field"><span>1회 비용(원)</span><input id="auFee" class="input" inputmode="numeric" placeholder="40000"></label>' +
+            '<label class="field"><span>10회권 비용(원)</span><input id="auPkg" class="input" inputmode="numeric" placeholder="350000"></label>' +
+          '</div>';
+      } else {
+        extra =
+          '<label class="field"><span>선수 이름 <em>필수</em></span><input id="auName" class="input" maxlength="20" placeholder="예: 김민준"></label>' +
+          '<div class="field-2">' +
+            '<label class="field"><span>학년</span><select id="auGrade" class="input select">' + GRADES.map(function (g) { return '<option ' + (g === '초5' ? 'selected' : '') + '>' + g + '</option>'; }).join('') + '</select></label>' +
+            '<label class="field"><span>학부모(보호자) <em>필수</em></span><input id="auParent" class="input" maxlength="20" placeholder="예: 김영수"></label>' +
+          '</div>' +
+          '<div class="consent-box">' +
+            '<label class="ck"><input type="checkbox" id="auGuardian"><span class="ck-t"><b>[필수] 만 14세 미만 법정대리인(보호자) 동의</b><em>만 14세 미만 선수의 개인정보 수집·이용에는 부모·보호자(법정대리인)의 동의가 필요합니다. 내용을 확인했고 동의합니다.</em></span></label>' +
+          '</div>';
+      }
+    }
+    openModal('<div class="sheet-handle"></div>' +
+      '<div class="modal-head"><div><h3 class="sheet-title">' + title + '</h3><p class="sheet-sub">' + sub + '</p></div>' +
+      '<button class="icon-btn" data-act="closeModal">' + ic('x') + '</button></div>' +
+      '<div class="form-body">' +
+        '<div class="type-opts">' +
+          '<button type="button" class="type-opt' + (mode === 'login' ? ' on' : '') + '" data-act="authMode" data-role="' + role + '" data-mode="login"><b>로그인</b><span>이미 가입했어요</span></button>' +
+          '<button type="button" class="type-opt' + (mode === 'signup' ? ' on' : '') + '" data-act="authMode" data-role="' + role + '" data-mode="signup"><b>회원가입</b><span>처음이에요</span></button>' +
+        '</div>' +
+        extra +
+        '<label class="field"><span>이메일 <em>필수</em></span><input id="auEmail" class="input" type="email" inputmode="email" autocomplete="email" placeholder="예: name@example.com"></label>' +
+        '<label class="field"><span>비밀번호' + (mode === 'signup' ? ' <em>6자 이상</em>' : '') + '</span><input id="auPassword" class="input" type="password" autocomplete="' + (mode === 'signup' ? 'new-password' : 'current-password') + '" placeholder="비밀번호"></label>' +
+        '<div id="authMsg" class="apply-help" style="display:none;color:var(--red);background:var(--red-bg)"></div>' +
+        '<button type="button" class="btn btn-emerald btn-lg btn-block" id="authSubmit" data-mode="' + mode + '">' + (mode === 'signup' ? '가입하고 시작하기' : '로그인') + '</button>' +
+        (mode === 'login' ? '<div class="apply-help">아직 계정이 없다면 위의 <b>회원가입</b>을 눌러 주세요.</div>' : '') +
+      '</div>');
+    var btn = document.getElementById('authSubmit');
+    if (btn) btn.addEventListener('click', function () { if (mode === 'signup') cloudSignUp(role); else cloudSignIn(role); });
+    var pw = document.getElementById('auPassword');
+    if (pw) pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (mode === 'signup') cloudSignUp(role); else cloudSignIn(role); } });
+  }
+
+  function afterCloudLogin(role, isNew) {
+    var p = cloud.profile; if (!p) return;
+    if (p.role === 'coach') { ui.coachTab = isNew ? 'profile' : 'home'; }
+    else { ui.playerTab = 'lessons'; ui.detailCoachId = null; }
+    if (p.role !== role) {
+      showToast('이 계정은 ' + (p.role === 'coach' ? '코치' : '선수·학부모') + ' 계정이에요. ' + (p.role === 'coach' ? '코치 화면' : '선수·학부모 화면') + '으로 열었어요.');
+    } else {
+      showToast((isNew ? '환영해요, ' : '다시 오신 걸 환영해요, ') + (p.name || '') + (p.role === 'coach' ? ' 코치님!' : '님!'));
+    }
+    applyInviteParam();
+    render({ resetScroll: true });
+  }
+
+  function cloudSignIn(role) {
+    if (!db) { authError('서버가 아직 준비되지 않았어요. 잠시 후 다시 시도해 주세요.'); return; }
+    var email = (document.getElementById('auEmail').value || '').trim();
+    var pw = document.getElementById('auPassword').value || '';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authError('이메일 주소를 정확히 입력해 주세요.'); return; }
+    if (!pw) { authError('비밀번호를 입력해 주세요.'); return; }
+    authMsgHide(); setAuthBusy(true);
+    db.auth.signInWithPassword({ email: email, password: pw }).then(function (r) {
+      if (r.error) { setAuthBusy(false); authError(authErrText(r.error)); return; }
+      cloud.user = r.data.user;
+      return ensureProfile(r.data.user).then(function (p) {
+        cloud.profile = p; subscribeRealtime(); startPolling();
+        return cloudLoad();
+      }).then(function () {
+        setAuthBusy(false); closeModal(); afterCloudLogin(role, false);
+      });
+    }).catch(function (e) { setAuthBusy(false); authError(authErrText(e)); });
+  }
+
+  function cloudSignUp(role) {
+    if (!db) { authError('서버가 아직 준비되지 않았어요. 잠시 후 다시 시도해 주세요.'); return; }
+    var isCoach = role === 'coach';
+    var email = (document.getElementById('auEmail').value || '').trim();
+    var pw = document.getElementById('auPassword').value || '';
+    var name = (document.getElementById('auName').value || '').trim();
+    if (!name) { authError(isCoach ? '코치 이름을 입력해 주세요.' : '선수 이름을 입력해 주세요.'); return; }
+    var meta = { role: role, name: name };
+    if (isCoach) {
+      var career = (document.getElementById('auCareer').value || '').trim();
+      if (!career) { authError('경력을 입력해 주세요.'); return; }
+      meta.sport = document.getElementById('auSport').value;
+      meta.region = document.getElementById('auRegion').value;
+      meta.experience = career;
+      meta.fee_single = digits(document.getElementById('auFee').value) || 40000;
+      meta.package_count = 10;
+      meta.package_price = digits(document.getElementById('auPkg').value) || 350000;
+      meta.invite_code = makeInviteCode();
+    } else {
+      var parent = (document.getElementById('auParent').value || '').trim();
+      if (!parent) { authError('학부모(보호자) 이름을 입력해 주세요.'); return; }
+      var gc = document.getElementById('auGuardian');
+      if (!gc || !gc.checked) { authError('만 14세 미만 법정대리인(보호자) 동의에 체크해 주세요.'); return; }
+      meta.grade = document.getElementById('auGrade').value;
+      meta.parent_name = parent;
+      meta.guardian_consent = true;
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { authError('이메일 주소를 정확히 입력해 주세요.'); return; }
+    if (pw.length < 6) { authError('비밀번호는 6자 이상으로 정해 주세요.'); return; }
+    authMsgHide(); setAuthBusy(true);
+    db.auth.signUp({ email: email, password: pw, options: { data: meta, emailRedirectTo: location.href.split('#')[0].split('?')[0] } }).then(function (r) {
+      if (r.error) { setAuthBusy(false); authError(authErrText(r.error)); return; }
+      if (!r.data || !r.data.session) {
+        openAuthSheet(role, 'login');
+        authError('가입 확인 이메일을 보냈어요. 메일함에서 확인 링크를 누른 뒤 로그인해 주세요. (Supabase에서 Confirm email을 끄면 바로 가입돼요)');
+        return;
+      }
+      cloud.user = r.data.user;
+      return ensureProfile(r.data.user).then(function (p) {
+        cloud.profile = p; subscribeRealtime(); startPolling();
+        return cloudLoad();
+      }).then(function () {
+        setAuthBusy(false); closeModal(); afterCloudLogin(role, true);
+      });
+    }).catch(function (e) { setAuthBusy(false); authError(authErrText(e)); });
+  }
+
+  function ensureProfile(user) {
+    return db.from('profiles').select('*').eq('id', user.id).maybeSingle().then(function (r) {
+      if (r && r.data) return r.data;
+      var m = user.user_metadata || {};
+      var role = (m.role === 'coach') ? 'coach' : 'student';
+      var payload = { id: user.id, role: role, name: m.name || (user.email ? String(user.email).split('@')[0] : '이용자') };
+      if (role === 'coach') {
+        payload.sport = m.sport || SPORTS[0];
+        payload.region = m.region || REGIONS[0];
+        payload.experience = m.experience || '';
+        payload.bio = '';
+        payload.place = '';
+        payload.fee_single = Number(m.fee_single) || 40000;
+        payload.package_count = Number(m.package_count) || 10;
+        payload.package_price = Number(m.package_price) || 350000;
+        payload.fee_text = feeTextOf(payload.fee_single, payload.package_count, payload.package_price);
+        payload.invite_code = m.invite_code || makeInviteCode();
+        payload.is_public = true;
+        payload.slots = [];
+      } else {
+        payload.grade = m.grade || '';
+        payload.parent_name = m.parent_name || '';
+        payload.guardian_consent = !!m.guardian_consent;
+        payload.is_public = false;
+      }
+      return db.from('profiles').insert(payload).select().maybeSingle().then(function (ins) {
+        if (ins && !ins.error && ins.data) return ins.data;
+        return db.from('profiles').select('*').eq('id', user.id).maybeSingle().then(function (r2) { return (r2 && r2.data) || payload; });
+      });
+    }).catch(function () { return null; });
+  }
+
+  function makeCoachFromProfile(p) {
+    return { id: p.id, name: p.name || '코치', sport: p.sport || SPORTS[0], region: p.region || REGIONS[0], place: p.place || '',
+      career: p.experience || '', intro: p.bio || '', slots: Array.isArray(p.slots) ? p.slots : [], slotMemo: p.slot_memo || '',
+      feeSingle: Number(p.fee_single) || 0, packageCount: Number(p.package_count) || 10, packagePrice: Number(p.package_price) || 0,
+      review: '', rating: p.rating != null ? Number(p.rating) : 0, reviews: Number(p.reviews) || 0,
+      inviteCode: p.invite_code || '', isPublic: p.is_public !== false };
+  }
+  function makeMemberFromProfile(p) {
+    return { id: p.id, name: p.name || '선수', grade: p.grade || '', parent: p.parent_name || '', coachId: null };
+  }
+
+  function buildCloudState(profiles, enrollments, logs, scheds) {
+    var me = cloud.profile;
+    var st = emptyCloudState();
+    (profiles || []).forEach(function (p) {
+      if (p.role === 'coach') st.coaches.push(makeCoachFromProfile(p));
+      else st.members.push(makeMemberFromProfile(p));
+    });
+    if (me) {
+      if (me.role === 'coach' && !st.coaches.some(function (c) { return c.id === me.id; })) st.coaches.push(makeCoachFromProfile(me));
+      if (me.role === 'student' && !st.members.some(function (m) { return m.id === me.id; })) st.members.push(makeMemberFromProfile(me));
+    }
+    enrollments = (enrollments || []).slice().sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); });
+    logs = (logs || []).slice().sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); });
+    scheds = (scheds || []).slice().sort(function (a, b) { return String(a.created_at).localeCompare(String(b.created_at)); });
+
+    // 신청(applications) = 모든 신청·수락 행
+    enrollments.forEach(function (e) {
+      st.applications.push({ id: e.id, coachId: e.coach_id, memberId: e.student_id,
+        athleteName: e.athlete_name || '', grade: e.grade || '', parentName: e.parent_name || '',
+        type: e.lesson_type || '체험', days: Array.isArray(e.days) ? e.days : [], time: e.preferred_time || '',
+        memo: e.memo || '', status: ST_TO_KO[e.status] || '대기', createdAt: cloudDay(e.created_at),
+        consentPrivacy: !!e.consent_privacy, consentGuardian: !!e.consent_guardian });
+    });
+
+    // 회원(memberships) = 수락(accepted)된 enrollment 묶음 (코치+선수 한 쌍)
+    var groups = {}; var groupKeys = [];
+    enrollments.forEach(function (e) {
+      if (e.status !== 'accepted') return;
+      var k = e.coach_id + '__' + e.student_id;
+      if (!groups[k]) { groups[k] = { coachId: e.coach_id, studentId: e.student_id, rows: [] }; groupKeys.push(k); }
+      groups[k].rows.push(e);
+    });
+    groupKeys.forEach(function (k) {
+      var g = groups[k]; var rows = g.rows; var last = rows[rows.length - 1];
+      var total = 0, completed = 0;
+      rows.forEach(function (e) { total += Number(e.total_sessions) || 0; completed += Number(e.completed_sessions) || 0; });
+      var active = rows.filter(function (e) { return (Number(e.total_sessions) || 0) > (Number(e.completed_sessions) || 0); }).pop() || last;
+      var ids = rows.map(function (e) { return e.id; });
+      var attendance = [], notes = [], feedback = [];
+      logs.forEach(function (l) {
+        if (ids.indexOf(l.enrollment_id) < 0) return;
+        var d = l.lesson_date ? String(l.lesson_date).slice(0, 10) : cloudDay(l.created_at);
+        if (l.status === 'done') {
+          if (l.attended !== false) attendance.push({ date: d, status: '출석' });
+          if (l.feedback) feedback.push({ date: d, text: l.feedback, at: l.created_at });
+        } else if (l.status === 'absent') { notes.push({ date: d, type: '결석', memo: l.feedback || '' }); }
+        else if (l.status === 'makeup') { notes.push({ date: d, type: '보강', memo: l.feedback || '' }); }
+      });
+      attendance.sort(function (a, b) { return b.date.localeCompare(a.date); });
+      notes.sort(function (a, b) { return b.date.localeCompare(a.date); });
+      feedback.sort(function (a, b) { return String(b.at).localeCompare(String(a.at)); });
+      st.memberships.push({ id: rows[0].id, enrollmentIds: ids, activeId: active.id, coachId: g.coachId, memberId: g.studentId,
+        athleteName: last.athlete_name || '', grade: last.grade || '', parent: last.parent_name || '', type: last.lesson_type || '정규',
+        total: total, completed: completed, applicationId: rows[0].id,
+        attendance: attendance, notes: notes, feedback: feedback.map(function (f) { return { date: f.date, text: f.text }; }) });
+    });
+
+    // 일정(schedules) = 수락된 enrollment별 승인된 일정 + 대기 요청
+    var isCoach = !!(me && me.role === 'coach');
+    enrollments.forEach(function (e) {
+      if (e.status !== 'accepted') return;
+      var rows = scheds.filter(function (s) { return s.enrollment_id === e.id; });
+      if (!rows.length) return;
+      var approved = rows.filter(function (s) { return s.status === 'approved'; });
+      var pend = rows.filter(function (s) { return s.status === 'pending'; });
+      var current = approved.length ? approved[approved.length - 1] : null;
+      var lastPend = pend.length ? pend[pend.length - 1] : null;
+      var tentative = null, changeReq = null;
+      if (lastPend) {
+        if (isCoach) {
+          if (lastPend.requested_by === (me && me.id)) tentative = lastPend;
+          else { var kp = kstParts(lastPend.proposed_time); changeReq = { date: kp.date, time: kp.time, memo: lastPend.note || '', reqId: lastPend.id }; }
+        } else if (!current) { tentative = lastPend; }
+        else { var kp2 = kstParts(lastPend.proposed_time); changeReq = { date: kp2.date, time: kp2.time, memo: lastPend.note || '', reqId: lastPend.id }; }
+      }
+      var base = tentative || current || lastPend;
+      if (!base) return;
+      var bp = kstParts(base.proposed_time);
+      var coachP = null;
+      st.coaches.forEach(function (c) { if (c.id === e.coach_id) coachP = c; });
+      st.schedules.push({ id: base.id, enrollmentId: e.id, coachId: e.coach_id, memberId: e.student_id,
+        athleteName: e.athlete_name || '', date: bp.date, time: bp.time, place: (coachP && (coachP.place || coachP.region)) || '',
+        status: changeReq ? '변경 요청' : (tentative ? '조율중' : '확정'), changeRequest: changeReq });
+    });
+
+    // 선수 프로필의 연결 코치(coachId) = 최신 신청/수락의 코치
+    enrollments.slice().reverse().forEach(function (e) {
+      if (e.status === 'rejected') return;
+      st.members.forEach(function (m) { if (m.id === e.student_id && !m.coachId) m.coachId = e.coach_id; });
+    });
+
+    if (me) {
+      if (me.role === 'coach') { st.session = { role: 'coach', coachId: me.id }; st.lastCoachId = me.id; }
+      else { st.session = { role: 'player', memberId: me.id }; st.lastPlayerId = me.id; }
+    }
+    return st;
+  }
+
+  function applyInviteParam() {
+    if (!state || !state.session) return;
+    try {
+      var params = new URLSearchParams(location.search);
+      var code = params.get('coach');
+      if (!code) return;
+      if (state.session.role !== 'player') return;
+      var c = coachByInvite(code);
+      if (!c) return;
+      var m = curMember(); if (m) m.coachId = c.id;
+      ui.inviteBanner = c.id;
+      if (cloud.firstInviteShown !== code) {
+        cloud.firstInviteShown = code;
+        ui.playerTab = 'lessons'; ui.detailCoachId = null;
+        setTimeout(function () { showToast('초대 링크로 ' + c.name + ' 코치 프로필에 연결됐어요.'); }, 350);
+      }
+    } catch (e) { /* URL 파싱 실패 시 무시 */ }
+  }
+
+  function cloudLoad() {
+    if (!CLOUD || !db || !cloud.profile) return Promise.resolve();
+    if (cloud.loading) { cloud.queuedAgain = true; return Promise.resolve(); }
+    cloud.loading = true;
+    return Promise.all([
+      db.from('profiles').select('*'),
+      db.from('enrollments').select('*').order('created_at', { ascending: true }),
+      db.from('lesson_logs').select('*').order('created_at', { ascending: true }),
+      db.from('schedule_requests').select('*').order('created_at', { ascending: true })
+    ]).then(function (res) {
+      cloud.loading = false;
+      if (cloud.queuedAgain) cloud.queuedAgain = false;
+      var err = null;
+      (res || []).forEach(function (r) { if (r && r.error && !err) err = r.error; });
+      if (err) { showToast('데이터를 불러오지 못했어요: ' + (err.message || err)); return; }
+      var built = buildCloudState(res[0].data || [], res[1].data || [], res[2].data || [], res[3].data || []);
+      state = built;
+      applyInviteParam();
+      var sig = JSON.stringify(state);
+      if (sig === cloud.lastJson && cloud.rendered) return; // 바뀐 내용 없음 → 다시 그리지 않음
+      var ae = document.activeElement;
+      var typing = ae && ae.closest && ae.closest('#app') && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+      if (typing) { cloud.pendingSig = sig; return; } // 입력 중이면 잠시 미루기
+      cloud.pendingSig = '';
+      cloud.lastJson = sig;
+      cloud.rendered = true;
+      render();
+    }).catch(function (e) {
+      cloud.loading = false;
+      showToast('데이터를 불러오지 못했어요: ' + String((e && e.message) || e));
+    });
+  }
+
+  function subscribeRealtime() {
+    if (!db || cloud.channel) return;
+    try {
+      cloud.channel = db.channel('teacherlink-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, cloudReloadSoon)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'lesson_logs' }, cloudReloadSoon)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'schedule_requests' }, cloudReloadSoon)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, cloudReloadSoon)
+        .subscribe();
+    } catch (e) { /* 실시간 구독 실패 시 15초 폴링으로 동기화 */ }
+  }
+  function cloudReloadSoon() {
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(function () { if (cloud.profile) cloudLoad(); }, 350);
+  }
+  function startPolling() {
+    if (cloud.pollTimer) return;
+    cloud.pollTimer = setInterval(function () {
+      if (document.visibilityState === 'visible' && cloud.profile && !cloud.loading) cloudLoad();
+    }, 15000);
+  }
+  function handleCloudSession(session) {
+    if (!session || !session.user) {
+      cloud.user = null; cloud.profile = null; state = emptyCloudState(); cloud.lastJson = ''; cloud.rendered = false;
+      render(); return;
+    }
+    cloud.user = session.user;
+    ensureProfile(session.user).then(function (p) {
+      cloud.profile = p;
+      if (!p) { showToast('프로필을 준비하지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+      subscribeRealtime(); startPolling();
+      return cloudLoad().then(function () {
+        if (p.role === 'coach') ui.coachTab = 'home'; else { ui.playerTab = 'lessons'; ui.detailCoachId = null; }
+        applyInviteParam();
+        render({ resetScroll: true });
+      });
+    });
+  }
+  function bootCloud() {
+    try { var sideLi = document.querySelector('.side ul li:last-child'); if (sideLi) sideLi.innerHTML = sideLi.innerHTML.replace('오프라인 단일 HTML · localStorage 데모', 'Supabase 무료 DB 실시간 동기화'); } catch (e0) {}
+    state = emptyCloudState();
+    render(); // 랜딩 먼저 표시
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    s.async = true;
+    s.onload = function () {
+      try {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+      } catch (e) {
+        CLOUD = false; state = loadState(); boot(); return;
+      }
+      db.auth.getSession().then(function (res) { handleCloudSession(res && res.data && res.data.session); })
+        .catch(function () { showToast('서버에 연결하지 못했어요. 잠시 후 다시 열어 주세요.'); });
+    };
+    s.onerror = function () {
+      CLOUD = false; state = loadState(); boot();
+      showToast('Supabase 연결에 실패해 데모 모드로 실행했어요.');
+    };
+    document.head.appendChild(s);
+  }
+
+  document.addEventListener('focusout', function () {
+    if (CLOUD && cloud.pendingSig) { setTimeout(function () { if (cloud.pendingSig) cloudLoad(); }, 60); }
+  });
 
   /* ---------------- 12. 동작 ---------------- */
   function loginCoach(id) {
@@ -1430,6 +1937,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     save(); closeModal(); render({ resetScroll: true });
   }
   function logout() {
+    if (CLOUD) {
+      if (db) { try { db.auth.signOut(); } catch (e) { /* 무시 */ } if (cloud.channel) { try { db.removeChannel(cloud.channel); } catch (e2) { /* 무시 */ } cloud.channel = null; } }
+      cloud.user = null; cloud.profile = null; cloud.lastJson = ''; cloud.rendered = false; cloud.firstInviteShown = '';
+      state = emptyCloudState();
+      closeModal(); render({ resetScroll: true });
+      showToast('로그아웃했어요.');
+      return;
+    }
     state.session = null;
     save(); closeModal(); render({ resetScroll: true });
   }
@@ -1464,6 +1979,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   function setAppStatus(appId, status) {
     var a = appById(appId); if (!a) return;
     if (a.status === status) { showToast('이미 ' + status + ' 상태예요.'); return; }
+    if (CLOUD) { cloudSetAppStatus(a, status); return; }
     if (status === '수락') {
       a.status = '수락';
       var coach = coachById(a.coachId);
@@ -1499,11 +2015,66 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     showToast(status === '보류' ? a.athleteName + ' 선수 신청을 보류했어요.' : a.athleteName + ' 선수 신청을 거절했어요.');
   }
 
+  function cloudSetAppStatus(a, status) {
+    var st = KO_TO_ST[status]; if (!st) return;
+    var coach = coachById(a.coachId) || { packageCount: 10, place: '', region: '' };
+    var upd = { status: st };
+    var note = '';
+    if (st === 'accepted') {
+      var hasMember = state.memberships.some(function (x) { return x.coachId === a.coachId && x.memberId === a.memberId; });
+      var add = a.type === '체험' ? 1 : (coach.packageCount || 10);
+      if (hasMember && a.type === '체험') { add = 0; note = ' 이미 회원이라 체험 회차는 추가하지 않고 일정만 등록했어요.'; }
+      else if (hasMember) { note = ' 기존 패키지에 ' + add + '회를 추가했어요.'; }
+      upd.total_sessions = add;
+      upd.completed_sessions = 0;
+    }
+    db.from('enrollments').update(upd).eq('id', a.id).then(function (r) {
+      if (r.error) { showToast('처리 실패: ' + (r.error.message || r.error)); return; }
+      var chain = Promise.resolve();
+      if (st === 'accepted') {
+        var hasSched = state.schedules.some(function (s) { return s.enrollmentId === a.id; });
+        if (!hasSched && a.days && a.days.length) {
+          var date = nextDateForDay(DAYS.indexOf(a.days[0]), todayISO());
+          chain = db.from('schedule_requests').insert({
+            enrollment_id: a.id, requested_by: cloud.profile.id,
+            proposed_time: kstToISO(date, a.time || '16:00'), note: '신청 수락 시 자동 등록', status: 'pending'
+          }).then(function (r2) { if (r2 && r2.error) showToast('일정 자동 등록은 실패했어요: ' + r2.error.message); });
+        }
+      }
+      return chain.then(function () { return cloudLoad(); }).then(function () {
+        if (st === 'accepted') showToast(a.athleteName + ' 선수 신청을 수락했어요.' + note + (note ? '' : ' 일정 탭에서 확정할 수 있어요.'));
+        else showToast(a.athleteName + ' 선수 신청을 ' + status + '했어요.');
+      });
+    });
+  }
+
   function markComplete(msId) {
     var ms = msById(msId); if (!ms) return;
     if (ms.completed >= ms.total) { showToast('이미 모든 회차를 완료했어요. 재등록을 안내해 주세요.'); return; }
     var t = todayISO();
     if (ms.attendance.some(function (a) { return a.date === t; })) { showToast('오늘은 이미 출석 체크를 했어요. (하루 1회)'); return; }
+    if (CLOUD) {
+      var eid = ms.activeId || ms.id;
+      db.from('lesson_logs').insert({ enrollment_id: eid, coach_id: cloud.profile.id, student_id: ms.memberId, lesson_date: t, status: 'done', feedback: '', attended: true }).then(function (r) {
+        if (r.error) { showToast('출석 저장 실패: ' + (r.error.message || r.error)); return; }
+        var nxt = state.schedules.filter(function (s) { return s.enrollmentId === eid; }).sort(schedSort)[0];
+        var chain = Promise.resolve();
+        if (nxt && nxt.date <= t) {
+          chain = db.from('schedule_requests').insert({
+            enrollment_id: eid, requested_by: cloud.profile.id,
+            proposed_time: kstToISO(addDays(nxt.date, 7), nxt.time), note: '다음 회차 자동 안기', status: 'pending'
+          }).then(function () {});
+        }
+        return chain.then(function () { return cloudLoad(); }).then(function () {
+          var rem = ms.total - (ms.completed + 1);
+          var msg = ms.athleteName + ' 선수 ' + (ms.completed + 1) + '회차 출석 완료!';
+          if (rem > 0) msg += ' 잔여 ' + rem + '회';
+          if (ms.total >= 3 && rem <= 2) msg += ' · 재등록 안내 배지가 표시됐어요';
+          showToast(msg);
+        });
+      });
+      return;
+    }
     ms.completed += 1;
     ms.attendance.push({ date: t, status: '출석' });
     var next = nextScheduleOf(ms);
@@ -1521,6 +2092,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var inp = document.getElementById('fb-' + msId);
     var txt = inp ? inp.value.trim() : '';
     if (!txt) { showToast('오늘 훈련 1줄 피드백을 입력해 주세요.'); if (inp) inp.focus(); return; }
+    if (CLOUD) {
+      var eid = ms.activeId || ms.id; var t = todayISO();
+      db.from('lesson_logs').select('id').eq('enrollment_id', eid).eq('status', 'done').eq('lesson_date', t).eq('attended', true).limit(1).then(function (r) {
+        var row = (r && r.data && r.data[0]) || null;
+        var q = row
+          ? db.from('lesson_logs').update({ feedback: txt }).eq('id', row.id)
+          : db.from('lesson_logs').insert({ enrollment_id: eid, coach_id: cloud.profile.id, student_id: ms.memberId, lesson_date: t, status: 'done', attended: false, feedback: txt });
+        return q.then(function (r2) {
+          if (r2 && r2.error) { showToast('피드백 저장 실패: ' + (r2.error.message || r2.error)); return; }
+          showToast('오늘의 1줄 피드백이 선수·학부모 화면에 전달됐어요!');
+          return cloudLoad();
+        });
+      });
+      return;
+    }
     ms.feedback = ms.feedback || [];
     ms.feedback.unshift({ date: todayISO(), text: txt });
     save(); render();
@@ -1537,6 +2123,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     if (!name) { showToast('이름을 입력해 주세요.'); return; }
     if (!career) { showToast('경력을 입력해 주세요.'); return; }
     if (!feeSingle || !pkgPrice || !pkgCount) { showToast('1회·패키지 비용과 횟수를 숫자로 입력해 주세요.'); return; }
+    if (CLOUD) {
+      var sp = $('#pSport').value, rg = $('#pRegion').value;
+      var bio = $('#pIntro').value.trim(), place = $('#pPlace').value.trim(), slotMemo = $('#pSlotMemo').value.trim();
+      var slots = $all('.slot-cb:checked').map(function (el) { return el.value; });
+      db.from('profiles').update({ name: name, sport: sp, region: rg, experience: career, bio: bio, place: place,
+        slots: slots, slot_memo: slotMemo, fee_single: feeSingle, package_count: pkgCount, package_price: pkgPrice,
+        fee_text: feeTextOf(feeSingle, pkgCount, pkgPrice) }).eq('id', cloud.profile.id).select('id').then(function (r) {
+        if (r.error) { showToast('프로필 저장 실패: ' + (r.error.message || r.error)); return; }
+        if (!r.data || !r.data.length) { showToast('프로필이 저장되지 않았어요. 다시 로그인해 보세요.'); return; }
+        showToast('프로필이 저장됐어요. 선수·학부모 화면에 바로 반영됩니다.');
+        return cloudLoad();
+      });
+      return;
+    }
     c.name = name;
     c.sport = $('#pSport').value;
     c.region = $('#pRegion').value;
@@ -1560,6 +2160,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     var t = tEl ? tEl.value : s.time;
     if (!d) { showToast('날짜를 선택해 주세요.'); return; }
     var changed = (d !== s.date || t !== s.time);
+    if (CLOUD) {
+      if (!changed) { showToast('변경된 내용이 없어요.'); return; }
+      db.from('schedule_requests').select('status').eq('id', s.id).maybeSingle().then(function (r) {
+        var q = (r && r.data && r.data.status === 'pending')
+          ? db.from('schedule_requests').update({ proposed_time: kstToISO(d, t), note: '일정 변경' }).eq('id', s.id)
+          : db.from('schedule_requests').insert({ enrollment_id: s.enrollmentId, requested_by: cloud.profile.id, proposed_time: kstToISO(d, t), note: '일정 변경', status: 'pending' });
+        return q.then(function (r2) {
+          if (r2 && r2.error) { showToast('일정 저장 실패: ' + (r2.error.message || r2.error)); return; }
+          showToast('일정이 변경됐어요. 선수·학부모 화면에 바로 반영됩니다.');
+          return cloudLoad();
+        });
+      });
+      return;
+    }
     s.date = d; s.time = t;
     if (s.changeRequest) s.changeRequest = null;
     if (changed) s.status = '조율중';
@@ -1568,12 +2182,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
   function confirmSched(id) {
     var s = schedById(id); if (!s) return;
+    if (CLOUD) {
+      if (s.changeRequest) { showToast('선수·학부모 변경 요청을 먼저 승인하거나 거절해 주세요.'); return; }
+      if (s.status === '확정') { showToast('이미 확정된 일정이에요.'); return; }
+      db.from('schedule_requests').update({ status: 'approved' }).eq('id', s.id).then(function (r) {
+        if (r.error) { showToast('확정 실패: ' + (r.error.message || r.error)); return; }
+        showToast('일정을 확정했어요! 선수·학부모 화면에도 확정으로 표시됩니다.');
+        return cloudLoad();
+      });
+      return;
+    }
     s.status = '확정';
     save(); render();
     showToast('일정을 확정했어요! 선수·학부모 화면에도 확정으로 표시됩니다.');
   }
   function applyChange(id) {
     var s = schedById(id); if (!s || !s.changeRequest) return;
+    if (CLOUD) {
+      if (!s.changeRequest.reqId) return;
+      db.from('schedule_requests').update({ status: 'approved' }).eq('id', s.changeRequest.reqId).then(function (r) {
+        if (r.error) { showToast('변경 실패: ' + (r.error.message || r.error)); return; }
+        showToast('요청한 일정으로 변경하고 확정했어요.');
+        return cloudLoad();
+      });
+      return;
+    }
     s.date = s.changeRequest.date;
     s.time = s.changeRequest.time;
     s.changeRequest = null;
@@ -1583,6 +2216,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   }
   function rejectChange(id) {
     var s = schedById(id); if (!s) return;
+    if (CLOUD) {
+      if (!s.changeRequest || !s.changeRequest.reqId) return;
+      db.from('schedule_requests').update({ status: 'rejected' }).eq('id', s.changeRequest.reqId).then(function (r) {
+        if (r.error) { showToast('거절 실패: ' + (r.error.message || r.error)); return; }
+        showToast('변경 요청을 거절했어요. 기존 일정을 유지해요.');
+        return cloudLoad();
+      });
+      return;
+    }
     s.changeRequest = null;
     if (s.status === '변경 요청') s.status = '조율중';
     save(); render();
@@ -1668,6 +2310,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     }
     switch (act) {
       case 'openRoleSheet': openRoleSheet(t.getAttribute('data-role')); break;
+      case 'authMode': openAuthSheet(t.getAttribute('data-role'), t.getAttribute('data-mode')); break;
       case 'loginCoach': loginCoach(id); break;
       case 'loginPlayer': loginPlayer(id); break;
       case 'openCoachSignup': openCoachSignup(); break;
@@ -1717,6 +2360,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   });
 
   window.addEventListener('storage', function (e) {
+    if (CLOUD) return; // 서버 모드에서는 Realtime + 15초 폴링으로 동기화
     if (e.key === LS_KEY) {
       state = loadState();
       if (state.session && state.session.role === 'coach' && !coachById(state.session.coachId)) { state.session = null; }
@@ -1727,6 +2371,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
   /* ---------------- 15. 시작 ---------------- */
   function boot() {
+    if (CLOUD) { bootCloud(); return; }
     try {
       var params = new URLSearchParams(location.search);
       var cid = params.get('coach');
