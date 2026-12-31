@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Teacher Link">
-<meta name="description" content="Teacher Link — 선생님과 선수·학부모를 잇는 레슨 연결 관리 (Supabase 무료 DB 실시간 동기화 · 검증 기간 무료)">
+<meta name="description" content="Teacher Link — 선생님과 선수·학부모를 잇는 레슨 연결 관리 (Supabase 무료 DB 실시간 동기화)">
 <title>Teacher Link · 선생님과 선수를 잇는 레슨 관리</title>
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Teacher%20Link%22%2C%22short_name%22%3A%22TeacherLink%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F3F6FA%22%2C%22theme_color%22%3A%22%230B1F3A%22%2C%22lang%22%3A%22ko%22%7D">
 <style>
@@ -549,7 +549,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> 총 10회 중 4회 완료 · 잔여 6회 양쪽 확인</li>
       <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M7 3v6h9V3M7 21v-7h10v7"/></svg> Supabase 무료 DB 실시간 동기화</li>
     </ul>
-    <div class="side-note">검증 기간 무료 · 실시간 서버 동기화</div>
+    <div class="side-note">무료 서비스 · 실시간 서버 동기화</div>
   </aside>
   <div class="phone" id="phone">
     <div id="app" class="landing-wrap"></div>
@@ -875,7 +875,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   /* ---------------- 7. 랜딩 ---------------- */
   function landingHTML() {
     return '<div class="landing">' +
-      '<header class="land-head"><div class="brand">' + logoSVG() + '<span>Teacher<em>Link</em></span></div><span class="ver-pill">' + (CLOUD ? '서버 연결됨' : '검증 기간 무료 · 데모') + '</span></header>' +
+      '<header class="land-head"><div class="brand">' + logoSVG() + '<span>Teacher<em>Link</em></span></div><span class="ver-pill">' + (CLOUD ? '서버 연결됨' : '무료 서비스 · 데모') + '</span></header>' +
       '<div class="land-hero">' +
         '<span class="hero-chip">' + ic('ball') + ' 선생님 · 선수 · 학부모 레슨 연결</span>' +
         '<h1>선생님과 선수를<br>가장 쉽게 잇는 방법</h1>' +
@@ -899,12 +899,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         '<div class="feat"><span class="feat-ic">' + ic('chart') + '</span><div><b>레슨 횟수 양쪽 확인</b><span>총 10회 중 4회 완료 · 잔여 6회</span></div></div>' +
       '</div>' +
       '<div class="land-note">' +
-        '<p><b>검증 기간 무료 안내</b> 지금은 검증 기간이라 모든 기능을 무료로 제공해요. 선생님이 늘면 상단 노출·그룹 관리·정산 엑셀·월 구독 같은 유료 기능이 추가될 수 있어요.</p>' +
+        '<p><b>무료 안내</b> 모든 기능을 무료로 제공해요.</p>' +
         (CLOUD
           ? '<p><b>서버 연결됨</b> Supabase 무료 DB에 저장되고, 선생님·선수(학부모)가 서로 다른 폰에서도 같은 내용을 실시간으로 확인해요. 이메일로 로그인해요.</p>'
           : '<p><b>데모 안내</b> 지금은 서버 연결 전이라 입력한 내용이 이 기기 브라우저(localStorage)에만 저장돼요. Supabase 주소·anon 키를 넣으면 서버 모드로 자동 전환됩니다.</p>') +
       '</div>' +
-      '<footer class="land-foot">© 2026 Teacher Link · ' + (CLOUD ? 'Supabase 연동' : '검증 기간 무료 · 로컬 모드') + '</footer>' +
+      '<footer class="land-foot">© 2026 Teacher Link · ' + (CLOUD ? 'Supabase 연동' : '무료 서비스 · 로컬 모드') + '</footer>' +
     '</div>';
   }
 
